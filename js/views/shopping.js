@@ -300,7 +300,7 @@
         const recipeId = target.dataset.recipeId;
         global.AppState.navigate('exploding-plate', {
           selectedRecipeId: recipeId,
-          plateExploded: true,
+          plateExploded: false,
           selectedIngredientId: null
         });
       } else if (action === 'start-shopping') {

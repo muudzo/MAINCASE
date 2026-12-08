@@ -53,7 +53,15 @@
         <h2 class="recipes__section-label">Maaltijdsuggestie</h2>
 
         <article class="suggestion-card">
-          <div class="suggestion-card__media ${mediaMod}">
+          <div
+            class="suggestion-card__media ${mediaMod}"
+            data-action="choose-recipe"
+            data-recipe-id="${featured.id}"
+            role="button"
+            tabindex="0"
+            aria-label="Open exploded view voor ${featured.title}"
+            style="cursor: pointer;"
+          >
             <img
               class="suggestion-card__img ${featured.rotateImage ? 'img-rotate-90' : ''}"
               src="${featured.image}"
@@ -196,12 +204,6 @@
           plateExploded: false,
           selectedIngredientId: null
         });
-        /* Trigger the signature Exploding Plate spring animation right after entry! */
-        window.setTimeout(() => {
-          if (global.AppState.getState().screen === 'exploding-plate') {
-            global.AppState.setState({ plateExploded: true });
-          }
-        }, 260);
       } else if (action === 'go-back') {
         global.AppState.goBack('recipes');
       }

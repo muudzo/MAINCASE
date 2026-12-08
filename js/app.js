@@ -14,6 +14,7 @@
   let lastRecipeId = null;
   let lastPlateExploded = null;
   let lastIngredientId = null;
+  let lastStore = null;
   let lastShoppingCount = null;
 
   const HIDE_NAV_SCREENS = new Set(['welcome', 'phase-select', 'other-recipes']);
@@ -89,33 +90,31 @@
   }
 
   function render(state) {
-    const isSamePlateOnlyToggle =
+    const isSamePlateScreen =
       state.screen === 'exploding-plate' &&
       lastScreen === 'exploding-plate' &&
-      lastRecipeId === state.selectedRecipeId &&
-      lastIngredientId === state.selectedIngredientId &&
-      lastShoppingCount === state.shoppingMealIds.length &&
-      lastPlateExploded !== state.plateExploded;
+      lastRecipeId === state.selectedRecipeId;
 
     updateBottomNav(state);
 
-    /* Preserve DOM node when toggling plateExploded so CSS spring transition plays smoothly */
-    if (isSamePlateOnlyToggle) {
-      const stage = document.getElementById('plate-stage');
-      if (stage) {
-        stage.classList.toggle('is-exploded', Boolean(state.plateExploded));
-        const cardBtn = stage.querySelector('.plate-card');
-        if (cardBtn) {
-          cardBtn.setAttribute('aria-expanded', String(Boolean(state.plateExploded)));
-        }
-        const hint = stage.querySelector('.plate-card__hint');
-        if (hint) {
-          hint.textContent = state.plateExploded
-            ? 'Ingrediënten inklappen'
-            : 'Tik voor ingrediënten';
-        }
-        lastPlateExploded = state.plateExploded;
-        return;
+    /* Preserve DOM inside Exploded View so spring burst, spotlight, reassemble, and store morph animate at 60fps */
+    if (isSamePlateScreen && global.AppViews.explodingPlate.syncDOM) {
+      global.AppViews.explodingPlate.syncDOM(mainEl, state, {
+        plateExploded: lastPlateExploded,
+        selectedIngredientId: lastIngredientId,
+        selectedStore: lastStore,
+        shoppingCount: lastShoppingCount
+      });
+      lastPlateExploded = state.plateExploded;
+      lastIngredientId = state.selectedIngredientId;
+      lastStore = state.selectedStore;
+      lastShoppingCount = state.shoppingMealIds.length;
+      return;
+    }
+
+    if (lastScreen === 'exploding-plate' && state.screen !== 'exploding-plate') {
+      if (global.AppViews.explodingPlate.cleanup) {
+        global.AppViews.explodingPlate.cleanup();
       }
     }
 
@@ -125,10 +124,15 @@
       mainEl.scrollTop = 0;
     }
 
+    if (state.screen === 'exploding-plate' && global.AppViews.explodingPlate.mount) {
+      global.AppViews.explodingPlate.mount(mainEl, state);
+    }
+
     lastScreen = state.screen;
     lastRecipeId = state.selectedRecipeId;
     lastPlateExploded = state.plateExploded;
     lastIngredientId = state.selectedIngredientId;
+    lastStore = state.selectedStore;
     lastShoppingCount = state.shoppingMealIds.length;
   }
 

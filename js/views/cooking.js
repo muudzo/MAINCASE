@@ -180,7 +180,7 @@
       } else if (action === 'view-plate-from-cook') {
         global.AppState.navigate('exploding-plate', {
           selectedRecipeId: target.dataset.recipeId,
-          plateExploded: true,
+          plateExploded: false,
           selectedIngredientId: null
         });
       } else if (action === 'toggle-cook-timer') {
