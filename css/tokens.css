@@ -1,0 +1,60 @@
+/* Design Tokens extracted directly from Figma (exploding-plate-prototype v2) */
+
+:root {
+  /* Brand & Ink Palette */
+  --color-primary: #00476c;
+  --color-primary-hover: #003857;
+  --color-accent: #016599;
+  --color-surface: #ffffff;
+  --color-surface-tint: rgba(1, 101, 153, 0.14);
+  --color-surface-active: #dbe9f1;
+  --color-surface-media: #c3c2c8;
+  --color-surface-media-warm: #d0b4a8;
+  --color-stage-bg: #eef3f7;
+  --color-border: #00476c;
+  --color-border-accent: #016599;
+  --color-border-subtle: #f0eeee;
+  --color-text: #00476c;
+  --color-text-muted: #878787;
+  --color-white: #ffffff;
+  --color-success: #1b6b4a;
+  --color-success-tint: #e4f3ec;
+
+  /* Typography */
+  --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-condensed: 'Roboto Condensed', 'Roboto', sans-serif;
+
+  /* Type Scale */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-caption: 14px;
+  --text-body: 16px;
+  --text-btn: 18px;
+  --text-subhead: 20px;
+  --text-h2: 30px;
+  --text-h1-welcome: 32px;
+  --text-h1: 36px;
+
+  /* Radii */
+  --radius-nav: 8px;
+  --radius-sm: 10px;
+  --radius-tile: 12px;
+  --radius-card: 14px;
+
+  /* Shadows */
+  --shadow-card: 0px 4px 4px 0px rgba(0, 0, 0, 0.2);
+  --shadow-list-card: 0px 4px 4px 0px rgba(0, 0, 0, 0.13);
+  --shadow-phase-card: 0px 2px 4px 0px rgba(0, 0, 0, 0.25);
+  --shadow-pill: 0px 1px 4px 0px rgba(0, 0, 0, 0.25);
+  --shadow-nav-inset: inset 0px 1px 5px 0px rgba(0, 0, 0, 0.15);
+
+  /* Layout */
+  --shell-width: 402px;
+  --status-bar-height: 54px;
+  --bottom-nav-height: 75px;
+  --gutter: 24px;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}

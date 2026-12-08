@@ -1,0 +1,388 @@
+/* Base Reset, Mobile Shell & Shared Components */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-stage-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+img {
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+/* Desktop framing around the 402px mobile prototype canvas */
+.device-stage {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px 12px;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  max-width: var(--shell-width);
+  min-height: 874px;
+  height: calc(100vh - 40px);
+  max-height: 912px;
+  background: var(--color-surface);
+  border-radius: 32px;
+  box-shadow: 0 24px 60px rgba(0, 71, 108, 0.14), 0 0 0 1px rgba(0, 71, 108, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (max-width: 440px) {
+  .device-stage {
+    padding: 0;
+    background: var(--color-surface);
+  }
+
+  .app-shell {
+    max-width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* Top Status Bar */
+.status-bar {
+  flex: 0 0 var(--status-bar-height);
+  height: var(--status-bar-height);
+  background: var(--color-surface);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 28px 10px 34px;
+  color: #111111;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  user-select: none;
+  z-index: 10;
+}
+
+.status-bar__indicators {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-bar__battery-text {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-bar__battery {
+  position: relative;
+  width: 24px;
+  height: 12px;
+  border: 1.5px solid #111111;
+  border-radius: 3.5px;
+  padding: 1.5px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.status-bar__battery::after {
+  content: '';
+  position: absolute;
+  right: -3.5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2px;
+  height: 5px;
+  border-radius: 0 1.5px 1.5px 0;
+  background: #111111;
+}
+
+.status-bar__battery-fill {
+  width: 100%;
+  height: 100%;
+  background: #111111;
+  border-radius: 1.5px;
+}
+
+/* Main Scrollable Screen Container */
+.app-main {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.screen {
+  padding: 16px var(--gutter) 32px;
+  animation: screenFadeIn 220ms var(--ease-smooth);
+}
+
+@keyframes screenFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Shared Buttons */
+.btn {
+  width: 100%;
+  min-height: 49px;
+  border-radius: var(--radius-card);
+  font-size: var(--text-btn);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.btn:active {
+  transform: scale(0.985);
+}
+
+.btn:focus-visible,
+.meal-tab:focus-visible,
+.phase-card:focus-visible,
+.bottom-nav__item:focus-visible,
+.back-btn:focus-visible,
+.store-pill:focus-visible,
+.segment-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+  border: 1px solid var(--color-primary);
+}
+
+.btn--primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn--outline {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+
+.btn--outline:hover {
+  background: rgba(1, 101, 153, 0.06);
+}
+
+.btn--ghost {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid transparent;
+}
+
+.btn--ghost:hover {
+  background: rgba(1, 101, 153, 0.07);
+}
+
+.btn--added {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-white);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Shared Back Button */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 36px;
+  margin-left: -6px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.back-btn:hover {
+  background: var(--color-surface-active);
+}
+
+.back-btn:active {
+  transform: translateX(-2px);
+}
+
+/* Persistent Bottom Navigation */
+.bottom-nav {
+  flex: 0 0 var(--bottom-nav-height);
+  height: var(--bottom-nav-height);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-nav-inset);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px 9px 10px 9px;
+  z-index: 20;
+}
+
+.bottom-nav.is-hidden {
+  display: none;
+}
+
+.bottom-nav__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: var(--radius-nav);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.bottom-nav__item:hover {
+  background: rgba(219, 233, 241, 0.45);
+}
+
+.bottom-nav__item.is-active {
+  background: var(--color-surface-active);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-nav-inset);
+}
+
+.bottom-nav__icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+}
+
+.bottom-nav__icon--active {
+  display: none;
+}
+
+.bottom-nav__item.is-active .bottom-nav__icon--default {
+  display: none;
+}
+
+.bottom-nav__item.is-active .bottom-nav__icon--active {
+  display: block;
+}
+
+/* Recolors gray Koken pot icon to primary brand teal #00476c when active */
+.bottom-nav__icon--koken-active {
+  filter: brightness(0) saturate(100%) invert(21%) sepia(56%) saturate(1589%) hue-rotate(174deg) brightness(91%) contrast(103%);
+}
+
+.bottom-nav__badge {
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.bottom-nav__badge.is-hidden {
+  display: none;
+}
+
+/* Toast Notification */
+.toast {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 90px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  padding: 12px 16px;
+  border-radius: var(--radius-tile);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(0, 71, 108, 0.28);
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 220ms var(--ease-smooth);
+  z-index: 50;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Utility */
+.is-hidden {
+  display: none !important;
+}
+
+/* Vanillekwark image is portrait 1024x1536 in Figma and rotated 90deg inside landscape slots */
+.img-rotate-90 {
+  transform: rotate(90deg) scale(1.38);
+}
+
+.img-rotate-90--thumb {
+  transform: rotate(90deg) scale(1.48);
+}
