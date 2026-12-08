@@ -1,0 +1,799 @@
+/* ==========================================================================
+   EXPLODED MEAL VIEW — 60fps Radial Spring Physics & SVG Blueprint Callouts
+   ========================================================================== */
+
+.screen--plate-exploded {
+  padding: 10px 24px 26px;
+}
+
+.plate-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.plate-topbar .back-btn {
+  margin-bottom: 0;
+}
+
+/* Mini Replay / Toggle Pill in Top Bar */
+.plate-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+
+.plate-mode-pill:hover {
+  background: var(--color-surface-active);
+}
+
+.plate-mode-pill:active {
+  transform: scale(0.96);
+}
+
+.plate-mode-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transition: transform 240ms var(--ease-spring), background-color 180ms ease;
+}
+
+.plate-mode-pill[aria-expanded="true"] {
+  background: var(--color-surface-active);
+}
+
+.plate-mode-pill[aria-expanded="true"] .plate-mode-pill__dot {
+  background: var(--color-primary);
+  transform: scale(1.25);
+}
+
+/* Compact Header & Meta Strip */
+.plate-header {
+  margin-bottom: 10px;
+}
+
+.plate-header__eyebrow {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-accent);
+}
+
+.plate-header__title {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.plate-header__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plate-header__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--color-primary);
+  opacity: 0.9;
+}
+
+.plate-header__time {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface-tint);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   STAGE CANVAS (354px coordinate system, proportionally scaled via --s)
+   ========================================================================== */
+.explode-stage {
+  position: relative;
+  width: 100%;
+  max-width: 354px;
+  height: calc(var(--stage-h, 344px) * var(--s, 1));
+  margin: 6px auto 10px;
+  border-radius: 22px;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(219, 233, 241, 0.42) 0%,
+    rgba(219, 233, 241, 0.14) 54%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Concentric Blueprint Orbit Rings (bloom softly when exploded) */
+.explode-stage__rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: scale(0.76);
+  transition:
+    opacity 400ms var(--ease-drawer) 60ms,
+    transform 460ms var(--ease-dish-settle) 60ms;
+}
+
+.explode-stage.is-exploded .explode-stage__rings {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.explode-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  transform: translate(
+    calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
+    calc(-50% + var(--dish-y, 0px) * var(--s, 1))
+  );
+}
+
+.explode-ring--inner {
+  width: calc(168px * var(--s, 1));
+  height: calc(168px * var(--s, 1));
+  border: 1.5px dashed rgba(1, 101, 153, 0.24);
+}
+
+.explode-ring--outer {
+  width: calc(256px * var(--s, 1));
+  height: calc(256px * var(--s, 1));
+  border: 1px dashed rgba(0, 71, 108, 0.12);
+}
+
+/* Expanding Shockwave Pulse Ring (fires during Anticipation beat) */
+.plate-pulse-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(164px * var(--s, 1));
+  height: calc(164px * var(--s, 1));
+  border-radius: 50%;
+  border: 2.5px solid var(--color-accent);
+  background: rgba(219, 233, 241, 0.25);
+  transform: translate(-50%, -50%) scale(0.85);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.plate-pulse-ring.is-firing {
+  animation: pulseRing 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   SVG TECHNICAL CALLOUT LINES & ANCHOR DOTS
+   ========================================================================== */
+.plate-callouts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.callout-group {
+  transition: opacity 220ms ease;
+}
+
+.callout__mask-stroke {
+  stroke-dasharray: 102;
+  stroke-dashoffset: 102;
+  transition: stroke-dashoffset 180ms ease-in 0ms;
+}
+
+.explode-stage.is-exploded .callout__mask-stroke {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 340ms var(--ease-drawer) calc(190ms + var(--i, 0) * 65ms);
+}
+
+.callout__highlight {
+  stroke-dasharray: 102;
+  stroke-dashoffset: 102;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 240ms var(--ease-drawer),
+    opacity 180ms ease;
+}
+
+.callout-group.is-active .callout__highlight {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.callout__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  opacity: 0;
+  transition: transform 160ms ease-in 0ms, opacity 140ms ease 0ms;
+}
+
+.explode-stage.is-exploded .callout__dot--start {
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform 220ms var(--ease-spring) calc(160ms + var(--i, 0) * 65ms),
+    opacity 160ms ease calc(160ms + var(--i, 0) * 65ms);
+}
+
+.explode-stage.is-exploded .callout__dot--end {
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform 240ms var(--ease-spring) calc(380ms + var(--i, 0) * 65ms),
+    opacity 160ms ease calc(380ms + var(--i, 0) * 65ms);
+}
+
+/* Dim non-active connectors in spotlight mode */
+.explode-stage.has-spotlight .callout-group:not(.is-active) {
+  opacity: 0.22;
+}
+
+.explode-stage.has-spotlight .callout-group.is-active .callout__dot {
+  transform: scale(1.38);
+}
+
+/* ==========================================================================
+   CENTER FLOATING DISH MEDALLION
+   ========================================================================== */
+.plate-medallion {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(164px * var(--s, 1));
+  height: calc(164px * var(--s, 1));
+  border-radius: 50%;
+  padding: 0;
+  z-index: 5;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  transition:
+    transform 460ms var(--ease-dish-settle),
+    box-shadow 360ms ease;
+  box-shadow:
+    0 14px 30px rgba(0, 71, 108, 0.22),
+    0 0 0 4px var(--color-surface),
+    0 0 0 6px var(--color-primary);
+  background: var(--color-surface);
+}
+
+.plate-medallion:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 6px;
+}
+
+.explode-stage.is-anticipating .plate-medallion {
+  will-change: transform;
+  transform: translate3d(-50%, -50%, 0) scale(0.91);
+  transition: transform 110ms var(--ease-anticipate);
+}
+
+.explode-stage.is-exploded .plate-medallion {
+  transform: translate3d(
+    calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
+    calc(-50% + var(--dish-y, 0px) * var(--s, 1)),
+    0
+  ) scale(0.707);
+  box-shadow:
+    0 12px 24px rgba(0, 71, 108, 0.2),
+    0 0 0 5px var(--color-surface),
+    0 0 0 7px var(--color-primary);
+}
+
+.explode-stage.is-reassembling .plate-medallion {
+  will-change: transform;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  transition: transform 420ms var(--ease-dish-settle) 90ms;
+}
+
+.plate-medallion__frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-surface-media);
+}
+
+.plate-medallion__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Clean circular framing for portrait vanillekwark photo rotated 90deg */
+.plate-medallion__img--rotate {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(168px * var(--s, 1));
+  height: calc(252px * var(--s, 1));
+  transform: translate(-50%, -50%) rotate(90deg);
+  object-fit: cover;
+}
+
+/* Floating Tap Hint Pill below intact medallion */
+.plate-medallion__cta {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  box-shadow: 0 6px 14px rgba(0, 71, 108, 0.28);
+  transition: opacity 200ms ease, transform 220ms var(--ease-smooth);
+}
+
+.explode-stage.is-exploded .plate-medallion__cta {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.7);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   EXPLODED ORBITING INGREDIENT PRODUCT NODES
+   ========================================================================== */
+.orbit-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.orbit-node {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(84px * var(--s, 1));
+  height: calc(84px * var(--s, 1));
+  padding: 0;
+  transform: translate3d(-50%, -50%, 0) scale(0.28);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 220ms ease;
+}
+
+.orbit-node:focus-visible .orbit-node__card {
+  outline: 2.5px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.explode-stage.is-exploded .orbit-node {
+  pointer-events: auto;
+  will-change: transform, opacity;
+  animation: orbitLaunch 540ms var(--ease-burst) calc(40ms + var(--i, 0) * 65ms) both;
+}
+
+.explode-stage.is-reassembling .orbit-node {
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: orbitReassemble 340ms var(--ease-pull-in) calc((var(--count, 3) - 1 - var(--i, 0)) * 35ms) both;
+}
+
+.orbit-node__float {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.explode-stage.is-exploded:not(.has-spotlight) .orbit-node__float {
+  animation: idleFloat 3.4s ease-in-out calc(var(--i, 0) * -0.8s) infinite;
+}
+
+.orbit-node:hover .orbit-node__float,
+.orbit-node.is-active .orbit-node__float {
+  animation-play-state: paused;
+}
+
+.orbit-node__card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 8px 18px rgba(0, 71, 108, 0.14);
+  padding: 12px 6px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  transition:
+    transform 240ms var(--ease-spring),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.orbit-node:hover .orbit-node__card {
+  transform: scale(1.06);
+  box-shadow: 0 12px 22px rgba(0, 71, 108, 0.2);
+}
+
+.orbit-node__qty {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.35);
+  opacity: 0;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 71, 108, 0.24);
+}
+
+.explode-stage.is-exploded .orbit-node__qty {
+  animation: pillPop 300ms var(--ease-spring) calc(240ms + var(--i, 0) * 65ms) both;
+}
+
+.orbit-node__img-wrap {
+  width: 100%;
+  height: calc(44px * var(--s, 1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.orbit-node__img {
+  max-width: calc(54px * var(--s, 1));
+  max-height: calc(44px * var(--s, 1));
+  object-fit: contain;
+  transition: opacity 150ms ease, transform 180ms var(--ease-spring);
+}
+
+.orbit-node__img.is-swapping {
+  opacity: 0.25;
+  transform: scale(0.84);
+}
+
+.orbit-node__label {
+  width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-primary);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+}
+
+/* Spotlight Active & Dimmed States */
+.explode-stage.has-spotlight .orbit-node:not(.is-active) {
+  opacity: 0.5;
+}
+
+.explode-stage.has-spotlight .orbit-node:not(.is-active) .orbit-node__card {
+  transform: scale(0.94);
+}
+
+.explode-stage.has-spotlight .orbit-node.is-active {
+  z-index: 7;
+  opacity: 1;
+}
+
+.explode-stage.has-spotlight .orbit-node.is-active .orbit-node__card {
+  transform: scale(1.1) rotate(calc(var(--rot, 0deg) * -1));
+  background: var(--color-surface-active);
+  border-width: 2px;
+  border-color: var(--color-primary);
+  box-shadow:
+    0 14px 26px rgba(0, 71, 108, 0.24),
+    0 0 0 4px rgba(1, 101, 153, 0.16);
+}
+
+/* Subtle Caption under Exploded Diagram */
+.explode-caption {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-accent);
+  margin: 0 0 4px;
+  min-height: 18px;
+  transition: opacity 200ms ease;
+}
+
+/* ==========================================================================
+   INLINE INGREDIENT SPOTLIGHT DRAWER (Smooth 0fr -> 1fr CSS Grid Expand)
+   ========================================================================== */
+.ingredient-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows 280ms var(--ease-drawer),
+    opacity 220ms ease,
+    margin-top 280ms var(--ease-drawer);
+}
+
+.ingredient-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 10px;
+}
+
+.ingredient-drawer__inner {
+  overflow: hidden;
+}
+
+.ingredient-drawer__card {
+  background: var(--color-surface-tint);
+  border: 1.5px solid var(--color-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ingredient-drawer__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ingredient-drawer__media {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid rgba(0, 71, 108, 0.2);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ingredient-drawer__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ingredient-drawer__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ingredient-drawer__name {
+  margin: 0 0 3px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
+.ingredient-drawer__meta {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-primary);
+  opacity: 0.85;
+}
+
+.ingredient-drawer__amount {
+  flex: 0 0 auto;
+  background: var(--color-primary);
+  color: var(--color-white);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ingredient-drawer__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 71, 108, 0.14);
+}
+
+.ingredient-drawer__store-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.ingredient-drawer__stores {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.mini-store-btn {
+  min-height: 32px;
+  min-width: 64px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mini-store-btn.is-active {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* ==========================================================================
+   KEYFRAMES (GPU Compositor-Only)
+   ========================================================================== */
+@keyframes pulseRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.88);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.72);
+    opacity: 0;
+  }
+}
+
+@keyframes orbitLaunch {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.28) rotate(var(--launch-rot, 0deg));
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(
+      calc(-50% + var(--arc-x, 0px) * var(--s, 1)),
+      calc(-50% + var(--arc-y, 0px) * var(--s, 1)),
+      0
+    ) scale(1.06) rotate(calc(var(--rot, 0deg) * 1.4));
+    opacity: 1;
+  }
+  80% {
+    transform: translate3d(
+      calc(-50% + var(--dx, 0px) * 1.035 * var(--s, 1)),
+      calc(-50% + var(--dy, 0px) * 1.035 * var(--s, 1)),
+      0
+    ) scale(0.98) rotate(calc(var(--rot, 0deg) * 0.85));
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(
+      calc(-50% + var(--dx, 0px) * var(--s, 1)),
+      calc(-50% + var(--dy, 0px) * var(--s, 1)),
+      0
+    ) scale(1) rotate(var(--rot, 0deg));
+    opacity: 1;
+  }
+}
+
+@keyframes orbitReassemble {
+  0% {
+    transform: translate3d(
+      calc(-50% + var(--dx, 0px) * var(--s, 1)),
+      calc(-50% + var(--dy, 0px) * var(--s, 1)),
+      0
+    ) scale(1) rotate(var(--rot, 0deg));
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(0.24) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pillPop {
+  0% {
+    transform: translateX(-50%) scale(0.35);
+    opacity: 0;
+  }
+  70% {
+    transform: translateX(-50%) scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes idleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION ACCESSIBILITY FALLBACK
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .explode-stage,
+  .explode-stage__rings,
+  .plate-medallion,
+  .plate-pulse-ring,
+  .orbit-node,
+  .orbit-node__float,
+  .orbit-node__card,
+  .orbit-node__qty,
+  .callout__mask-stroke,
+  .callout__highlight,
+  .callout__dot,
+  .ingredient-drawer {
+    animation: none !important;
+    transition-duration: 140ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .plate-pulse-ring {
+    display: none;
+  }
+
+  .explode-stage.is-exploded .orbit-node {
+    transform: translate3d(
+      calc(-50% + var(--dx, 0px) * var(--s, 1)),
+      calc(-50% + var(--dy, 0px) * var(--s, 1)),
+      0
+    ) scale(1);
+    opacity: 1;
+  }
+
+  .explode-stage.is-exploded .orbit-node__qty {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+
+  .explode-stage.is-exploded .callout__mask-stroke {
+    stroke-dashoffset: 0;
+  }
+}
