@@ -317,12 +317,14 @@
 }
 
 .plate-medallion__frame {
+  display: block;
   position: relative;
   width: 100%;
   height: 100%;
   border-radius: 50%;
   overflow: hidden;
   background: var(--color-surface-media);
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
 }
 
 .plate-medallion__img {
@@ -344,6 +346,7 @@
 
 /* Floating Tap Hint Pill below intact medallion */
 .plate-medallion__cta {
+  display: block;
   position: absolute;
   left: 50%;
   bottom: -14px;
@@ -397,16 +400,17 @@
 .explode-stage.is-exploded .orbit-node {
   pointer-events: auto;
   will-change: transform, opacity;
-  animation: orbitLaunch 540ms var(--ease-burst) calc(40ms + var(--i, 0) * 65ms) both;
+  animation: orbitLaunch 540ms var(--ease-burst, cubic-bezier(0.18, 0.89, 0.32, 1.16)) calc(40ms + var(--i, 0) * 65ms) both;
 }
 
 .explode-stage.is-reassembling .orbit-node {
   pointer-events: none;
   will-change: transform, opacity;
-  animation: orbitReassemble 340ms var(--ease-pull-in) calc((var(--count, 3) - 1 - var(--i, 0)) * 35ms) both;
+  animation: orbitReassemble 340ms var(--ease-pull-in, cubic-bezier(0.55, 0.06, 0.68, 0.19)) calc((var(--count, 3) - 1 - var(--i, 0)) * 35ms) both;
 }
 
 .orbit-node__float {
+  display: block;
   width: 100%;
   height: 100%;
   position: relative;
@@ -491,6 +495,7 @@
 }
 
 .orbit-node__label {
+  display: block;
   width: 100%;
   font-size: 11px;
   font-weight: 700;
