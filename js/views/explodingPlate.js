@@ -668,7 +668,9 @@
     if (stage) {
       updateStageScale(stage);
       if (typeof ResizeObserver !== 'undefined') {
-        resizeObserver = new ResizeObserver(() => updateStageScale(stage));
+        resizeObserver = new ResizeObserver(() => {
+          window.requestAnimationFrame(() => updateStageScale(stage));
+        });
         resizeObserver.observe(stage);
       }
     }
