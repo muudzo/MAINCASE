@@ -1248,3 +1248,16 @@
   background: var(--color-primary);
   color: var(--color-white);
 }
+
+/* Override card image 100% sizing for portrait vanillekwark rotated 90deg into landscape cards */
+.suggestion-card__img.img-rotate-90,
+.plate-card__img.img-rotate-90,
+.cooking-hero__img.img-rotate-90 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 364px;
+  transform: translate(-50%, -50%) rotate(90deg);
+  object-fit: cover;
+}
