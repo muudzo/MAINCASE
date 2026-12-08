@@ -1100,8 +1100,13 @@
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   margin-bottom: 18px;
+  scrollbar-width: none;
+}
+
+.cooking-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .cooking-tab {
@@ -1130,6 +1135,7 @@
 }
 
 .cooking-hero__media {
+  position: relative;
   height: 170px;
   background: var(--color-surface-media);
   overflow: hidden;
