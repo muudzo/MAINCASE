@@ -1,9 +1,10 @@
 /* ==========================================================================
-   EXPLODED MEAL VIEW — 60fps Radial Spring Physics & SVG Blueprint Callouts
+   ORGANIC EXPLODED PLATE VIEW — Matching Figma Component 3 & Component 4
+   Warm woven ceramic bowl · Solid curved teal arcs · Borderless cutouts · #dbe9f1 labels
    ========================================================================== */
 
 .screen--plate-exploded {
-  padding: 10px 24px 26px;
+  padding: 10px 24px 28px;
 }
 
 .plate-topbar {
@@ -18,7 +19,7 @@
   margin-bottom: 0;
 }
 
-/* Mini Replay / Toggle Pill in Top Bar */
+/* Replay / Toggle Pill in Top Bar */
 .plate-mode-pill {
   display: inline-flex;
   align-items: center;
@@ -62,7 +63,7 @@
 
 /* Compact Header & Meta Strip */
 .plate-header {
-  margin-bottom: 10px;
+  margin-bottom: 4px;
 }
 
 .plate-header__eyebrow {
@@ -109,193 +110,140 @@
 }
 
 /* ==========================================================================
-   STAGE CANVAS (354px coordinate system, proportionally scaled via --s)
+   CLEAN WHITE GALLERY STAGE (354px coordinate system scaled via --s)
    ========================================================================== */
 .explode-stage {
   position: relative;
   width: 100%;
   max-width: 354px;
-  height: calc(var(--stage-h, 344px) * var(--s, 1));
-  margin: 6px auto 10px;
-  border-radius: 22px;
-  background: radial-gradient(
-    circle at 50% 48%,
-    rgba(219, 233, 241, 0.42) 0%,
-    rgba(219, 233, 241, 0.14) 54%,
-    rgba(255, 255, 255, 0) 76%
-  );
+  height: calc(var(--stage-h, 364px) * var(--s, 1));
+  margin: 4px auto 6px;
+  background: var(--color-surface);
   user-select: none;
   touch-action: manipulation;
 }
 
-/* Concentric Blueprint Orbit Rings (bloom softly when exploded) */
-.explode-stage__rings {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-  transform: scale(0.76);
-  transition:
-    opacity 400ms var(--ease-drawer) 60ms,
-    transform 460ms var(--ease-dish-settle) 60ms;
-}
-
-.explode-stage.is-exploded .explode-stage__rings {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.explode-ring {
+/* Subtle warm shockwave ripple when bowl is tapped */
+.plate-pulse-ring {
+  display: block;
   position: absolute;
   left: 50%;
   top: 50%;
+  width: calc(156px * var(--s, 1));
+  height: calc(156px * var(--s, 1));
   border-radius: 50%;
+  border: 2px solid rgba(0, 71, 108, 0.35);
+  background: rgba(219, 233, 241, 0.22);
   transform: translate(
     calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
     calc(-50% + var(--dish-y, 0px) * var(--s, 1))
-  );
-}
-
-.explode-ring--inner {
-  width: calc(168px * var(--s, 1));
-  height: calc(168px * var(--s, 1));
-  border: 1.5px dashed rgba(1, 101, 153, 0.24);
-}
-
-.explode-ring--outer {
-  width: calc(256px * var(--s, 1));
-  height: calc(256px * var(--s, 1));
-  border: 1px dashed rgba(0, 71, 108, 0.12);
-}
-
-/* Expanding Shockwave Pulse Ring (fires during Anticipation beat) */
-.plate-pulse-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(164px * var(--s, 1));
-  height: calc(164px * var(--s, 1));
-  border-radius: 50%;
-  border: 2.5px solid var(--color-accent);
-  background: rgba(219, 233, 241, 0.25);
-  transform: translate(-50%, -50%) scale(0.85);
+  ) scale(0.88);
   opacity: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 1;
 }
 
 .plate-pulse-ring.is-firing {
-  animation: pulseRing 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: organicPulse 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* ==========================================================================
-   SVG TECHNICAL CALLOUT LINES & ANCHOR DOTS
+   SOLID CURVED ORGANIC TEAL ARCS (SVG Overlay)
    ========================================================================== */
-.plate-callouts {
+.organic-arcs {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
 }
 
-.callout-group {
-  transition: opacity 220ms ease;
-}
-
-.callout__mask-stroke {
-  stroke-dasharray: 102;
-  stroke-dashoffset: 102;
-  transition: stroke-dashoffset 180ms ease-in 0ms;
-}
-
-.explode-stage.is-exploded .callout__mask-stroke {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 340ms var(--ease-drawer) calc(190ms + var(--i, 0) * 65ms);
-}
-
-.callout__highlight {
+.organic-arc {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   opacity: 0;
   transition:
-    stroke-dashoffset 240ms var(--ease-drawer),
-    opacity 180ms ease;
+    stroke-dashoffset 200ms ease-in 0ms,
+    opacity 160ms ease 0ms,
+    stroke-width 200ms ease,
+    stroke 200ms ease;
 }
 
-.callout-group.is-active .callout__highlight {
+.explode-stage.is-exploded .organic-arc {
   stroke-dashoffset: 0;
   opacity: 1;
-}
-
-.callout__dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0);
-  opacity: 0;
-  transition: transform 160ms ease-in 0ms, opacity 140ms ease 0ms;
-}
-
-.explode-stage.is-exploded .callout__dot--start {
-  transform: scale(1);
-  opacity: 1;
   transition:
-    transform 220ms var(--ease-spring) calc(160ms + var(--i, 0) * 65ms),
-    opacity 160ms ease calc(160ms + var(--i, 0) * 65ms);
+    stroke-dashoffset 380ms var(--ease-drawer, cubic-bezier(0.22, 1, 0.36, 1)) calc(120ms + var(--i, 0) * 85ms),
+    opacity 180ms ease calc(100ms + var(--i, 0) * 85ms),
+    stroke-width 200ms ease,
+    stroke 200ms ease;
 }
 
-.explode-stage.is-exploded .callout__dot--end {
-  transform: scale(1);
-  opacity: 1;
-  transition:
-    transform 240ms var(--ease-spring) calc(380ms + var(--i, 0) * 65ms),
-    opacity 160ms ease calc(380ms + var(--i, 0) * 65ms);
-}
-
-/* Dim non-active connectors in spotlight mode */
-.explode-stage.has-spotlight .callout-group:not(.is-active) {
+.explode-stage.has-spotlight .organic-arc:not(.is-active) {
   opacity: 0.22;
 }
 
-.explode-stage.has-spotlight .callout-group.is-active .callout__dot {
-  transform: scale(1.38);
+.explode-stage.has-spotlight .organic-arc.is-active {
+  stroke: var(--color-accent);
+  stroke-width: 3.2;
+  opacity: 1;
 }
 
 /* ==========================================================================
-   CENTER FLOATING DISH MEDALLION
+   CENTER WOVEN WARM-CERAMIC BOWL (Matching Component 3 & Component 4)
    ========================================================================== */
 .plate-medallion {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(164px * var(--s, 1));
-  height: calc(164px * var(--s, 1));
+  width: calc(158px * var(--s, 1));
+  height: calc(158px * var(--s, 1));
   border-radius: 50%;
-  padding: 0;
-  z-index: 5;
+  padding: calc(13px * var(--s, 1));
+  z-index: 4;
   transform: translate3d(-50%, -50%, 0) scale(1);
   transition:
-    transform 460ms var(--ease-dish-settle),
-    box-shadow 360ms ease;
+    transform 460ms var(--ease-dish-settle, cubic-bezier(0.22, 1.24, 0.36, 1)),
+    box-shadow 320ms ease;
+  /* Warm woven sandstone ceramic rim */
+  background:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      #f2d8b4 0px,
+      #dfb680 2px,
+      #f7e5ca 3.6px,
+      #d4a46a 5.2px
+    );
   box-shadow:
-    0 14px 30px rgba(0, 71, 108, 0.22),
-    0 0 0 4px var(--color-surface),
-    0 0 0 6px var(--color-primary);
-  background: var(--color-surface);
+    0 12px 26px rgba(132, 92, 46, 0.18),
+    0 2px 6px rgba(132, 92, 46, 0.14),
+    inset 0 1px 2px rgba(255, 250, 240, 0.8),
+    inset 0 -2px 5px rgba(154, 106, 52, 0.28);
+}
+
+.plate-medallion:hover {
+  box-shadow:
+    0 16px 32px rgba(132, 92, 46, 0.24),
+    0 3px 8px rgba(132, 92, 46, 0.16),
+    inset 0 1px 2px rgba(255, 250, 240, 0.85),
+    inset 0 -2px 5px rgba(154, 106, 52, 0.3);
 }
 
 .plate-medallion:focus-visible {
   outline: 3px solid var(--color-accent);
-  outline-offset: 6px;
+  outline-offset: 5px;
 }
 
 .explode-stage.is-anticipating .plate-medallion {
   will-change: transform;
-  transform: translate3d(-50%, -50%, 0) scale(0.91);
-  transition: transform 110ms var(--ease-anticipate);
+  transform: translate3d(-50%, -50%, 0) scale(0.93);
+  transition: transform 105ms var(--ease-anticipate, cubic-bezier(0.4, 0, 0.2, 1));
 }
 
 .explode-stage.is-exploded .plate-medallion {
@@ -303,17 +251,13 @@
     calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
     calc(-50% + var(--dish-y, 0px) * var(--s, 1)),
     0
-  ) scale(0.707);
-  box-shadow:
-    0 12px 24px rgba(0, 71, 108, 0.2),
-    0 0 0 5px var(--color-surface),
-    0 0 0 7px var(--color-primary);
+  ) scale(0.925);
 }
 
 .explode-stage.is-reassembling .plate-medallion {
   will-change: transform;
   transform: translate3d(-50%, -50%, 0) scale(1);
-  transition: transform 420ms var(--ease-dish-settle) 90ms;
+  transition: transform 400ms var(--ease-dish-settle, cubic-bezier(0.22, 1.24, 0.36, 1)) 80ms;
 }
 
 .plate-medallion__frame {
@@ -323,7 +267,10 @@
   height: 100%;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--color-surface-media);
+  background: #f6f3ee;
+  box-shadow:
+    0 0 0 2.5px #f8f2e8,
+    inset 0 2px 8px rgba(90, 58, 24, 0.16);
   -webkit-mask-image: -webkit-radial-gradient(white, black);
 }
 
@@ -331,34 +278,35 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.16);
 }
 
-/* Clean circular framing for portrait vanillekwark photo rotated 90deg */
+/* Portrait vanillekwark rotated cleanly to fill inner circular bowl */
 .plate-medallion__img--rotate {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: calc(168px * var(--s, 1));
-  height: calc(252px * var(--s, 1));
+  width: calc(144px * var(--s, 1));
+  height: calc(216px * var(--s, 1));
   transform: translate(-50%, -50%) rotate(90deg);
   object-fit: cover;
 }
 
-/* Floating Tap Hint Pill below intact medallion */
+/* Floating Tap Hint Pill below intact bowl */
 .plate-medallion__cta {
   display: block;
   position: absolute;
   left: 50%;
-  bottom: -14px;
+  bottom: -16px;
   transform: translateX(-50%);
   white-space: nowrap;
   background: var(--color-primary);
   color: var(--color-white);
   font-size: 12px;
   font-weight: 700;
-  padding: 5px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
-  box-shadow: 0 6px 14px rgba(0, 71, 108, 0.28);
+  box-shadow: 0 6px 14px rgba(0, 71, 108, 0.26);
   transition: opacity 200ms ease, transform 220ms var(--ease-smooth);
 }
 
@@ -369,166 +317,151 @@
 }
 
 /* ==========================================================================
-   EXPLODED ORBITING INGREDIENT PRODUCT NODES
+   BORDERLESS FLOATING CULINARY INGREDIENTS + #DBE9F1 HIGHLIGHTED LABELS
    ========================================================================== */
 .orbit-layer {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 5;
   pointer-events: none;
 }
 
-.orbit-node {
+.organic-item {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(84px * var(--s, 1));
-  height: calc(84px * var(--s, 1));
-  padding: 0;
-  transform: translate3d(-50%, -50%, 0) scale(0.28);
+  width: calc(122px * var(--s, 1));
+  padding: 2px;
+  background: transparent;
+  border: none;
+  transform: translate3d(-50%, -50%, 0) scale(0.3);
   opacity: 0;
   pointer-events: none;
-  z-index: 4;
+  z-index: 5;
+  text-align: center;
   transition: opacity 220ms ease;
 }
 
-.orbit-node:focus-visible .orbit-node__card {
-  outline: 2.5px solid var(--color-accent);
-  outline-offset: 3px;
+.organic-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 14px;
 }
 
-.explode-stage.is-exploded .orbit-node {
+.explode-stage.is-exploded .organic-item {
   pointer-events: auto;
   will-change: transform, opacity;
-  animation: orbitLaunch 540ms var(--ease-burst, cubic-bezier(0.18, 0.89, 0.32, 1.16)) calc(40ms + var(--i, 0) * 65ms) both;
+  animation: organicBloom 560ms var(--ease-burst, cubic-bezier(0.18, 0.89, 0.32, 1.16)) calc(140ms + var(--i, 0) * 85ms) both;
 }
 
-.explode-stage.is-reassembling .orbit-node {
+.explode-stage.is-reassembling .organic-item {
   pointer-events: none;
   will-change: transform, opacity;
-  animation: orbitReassemble 340ms var(--ease-pull-in, cubic-bezier(0.55, 0.06, 0.68, 0.19)) calc((var(--count, 3) - 1 - var(--i, 0)) * 35ms) both;
+  animation: organicRetract 340ms var(--ease-pull-in, cubic-bezier(0.55, 0.06, 0.68, 0.19)) calc((var(--count, 3) - 1 - var(--i, 0)) * 40ms) both;
 }
 
-.orbit-node__float {
-  display: block;
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-
-.explode-stage.is-exploded:not(.has-spotlight) .orbit-node__float {
-  animation: idleFloat 3.4s ease-in-out calc(var(--i, 0) * -0.8s) infinite;
-}
-
-.orbit-node:hover .orbit-node__float,
-.orbit-node.is-active .orbit-node__float {
-  animation-play-state: paused;
-}
-
-.orbit-node__card {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 16px;
-  border: 1.5px solid var(--color-border);
-  background: var(--color-surface);
-  box-shadow: 0 8px 18px rgba(0, 71, 108, 0.14);
-  padding: 12px 6px 5px;
+.organic-item__float {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
   gap: 2px;
-  transition:
-    transform 240ms var(--ease-spring),
-    background-color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 220ms ease;
+  transition: transform 240ms var(--ease-spring);
 }
 
-.orbit-node:hover .orbit-node__card {
+.explode-stage.is-exploded:not(.has-spotlight) .organic-item__float {
+  animation: organicIdle 3.8s ease-in-out calc(var(--i, 0) * -0.9s) infinite;
+}
+
+.organic-item:hover .organic-item__float,
+.organic-item.is-active .organic-item__float {
+  animation-play-state: paused;
+}
+
+.organic-item:hover .organic-item__float {
   transform: scale(1.06);
-  box-shadow: 0 12px 22px rgba(0, 71, 108, 0.2);
 }
 
-.orbit-node__qty {
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%) scale(0.35);
-  opacity: 0;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--color-primary);
-  color: var(--color-white);
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 20px;
-  white-space: nowrap;
-  box-shadow: 0 3px 8px rgba(0, 71, 108, 0.24);
-}
-
-.explode-stage.is-exploded .orbit-node__qty {
-  animation: pillPop 300ms var(--ease-spring) calc(240ms + var(--i, 0) * 65ms) both;
-}
-
-.orbit-node__img-wrap {
-  width: 100%;
-  height: calc(44px * var(--s, 1));
+.organic-item__visual {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  width: calc(64px * var(--s, 1));
+  height: calc(58px * var(--s, 1));
+  border-radius: 50%;
+  transition: transform 240ms var(--ease-spring), background-color 200ms ease, box-shadow 200ms ease;
 }
 
-.orbit-node__img {
-  max-width: calc(54px * var(--s, 1));
-  max-height: calc(44px * var(--s, 1));
+.organic-item__img {
+  width: calc(62px * var(--s, 1));
+  height: calc(56px * var(--s, 1));
   object-fit: contain;
-  transition: opacity 150ms ease, transform 180ms var(--ease-spring);
+  /* Pure white cutout background disappears cleanly onto the white stage */
+  mix-blend-mode: multiply;
+  transition: transform 220ms var(--ease-spring);
 }
 
-.orbit-node__img.is-swapping {
-  opacity: 0.25;
-  transform: scale(0.84);
+.organic-item__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transform: translateY(6px);
 }
 
-.orbit-node__label {
-  display: block;
-  width: 100%;
-  font-size: 11px;
-  font-weight: 700;
+.explode-stage.is-exploded .organic-item__text {
+  animation: labelReveal 320ms var(--ease-drawer, cubic-bezier(0.22, 1, 0.36, 1)) calc(290ms + var(--i, 0) * 85ms) both;
+}
+
+/* Signature pale-blue highlight mark behind ingredient name (Component 3 & 4) */
+.organic-item__name {
+  display: inline;
+  background: var(--color-surface-active);
   color: var(--color-primary);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.15;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.organic-item__qty {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--color-primary);
+  line-height: 1.25;
 }
 
 /* Spotlight Active & Dimmed States */
-.explode-stage.has-spotlight .orbit-node:not(.is-active) {
-  opacity: 0.5;
+.explode-stage.has-spotlight .organic-item:not(.is-active) {
+  opacity: 0.42;
 }
 
-.explode-stage.has-spotlight .orbit-node:not(.is-active) .orbit-node__card {
-  transform: scale(0.94);
+.explode-stage.has-spotlight .organic-item:not(.is-active) .organic-item__float {
+  transform: scale(0.93);
 }
 
-.explode-stage.has-spotlight .orbit-node.is-active {
+.explode-stage.has-spotlight .organic-item.is-active {
   z-index: 7;
   opacity: 1;
 }
 
-.explode-stage.has-spotlight .orbit-node.is-active .orbit-node__card {
-  transform: scale(1.1) rotate(calc(var(--rot, 0deg) * -1));
-  background: var(--color-surface-active);
-  border-width: 2px;
-  border-color: var(--color-primary);
-  box-shadow:
-    0 14px 26px rgba(0, 71, 108, 0.24),
-    0 0 0 4px rgba(1, 101, 153, 0.16);
+.explode-stage.has-spotlight .organic-item.is-active .organic-item__float {
+  transform: scale(1.09);
+}
+
+.explode-stage.has-spotlight .organic-item.is-active .organic-item__visual {
+  background: rgba(219, 233, 241, 0.52);
+  box-shadow: 0 0 0 5px rgba(219, 233, 241, 0.38);
+}
+
+.explode-stage.has-spotlight .organic-item.is-active .organic-item__name {
+  background: var(--color-primary);
+  color: var(--color-white);
 }
 
 /* Subtle Caption under Exploded Diagram */
@@ -543,7 +476,7 @@
 }
 
 /* ==========================================================================
-   INLINE INGREDIENT SPOTLIGHT DRAWER (Smooth 0fr -> 1fr CSS Grid Expand)
+   INLINE SUPERMARKET PRODUCT DRAWER (AH / Jumbo detail on ingredient tap)
    ========================================================================== */
 .ingredient-drawer {
   display: grid;
@@ -551,9 +484,9 @@
   opacity: 0;
   margin-top: 0;
   transition:
-    grid-template-rows 280ms var(--ease-drawer),
+    grid-template-rows 280ms var(--ease-drawer, cubic-bezier(0.22, 1, 0.36, 1)),
     opacity 220ms ease,
-    margin-top 280ms var(--ease-drawer);
+    margin-top 280ms var(--ease-drawer, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .ingredient-drawer.is-open {
@@ -672,39 +605,41 @@
 /* ==========================================================================
    KEYFRAMES (GPU Compositor-Only)
    ========================================================================== */
-@keyframes pulseRing {
+@keyframes organicPulse {
   0% {
-    transform: translate(-50%, -50%) scale(0.88);
-    opacity: 0.62;
+    transform: translate(
+      calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
+      calc(-50% + var(--dish-y, 0px) * var(--s, 1))
+    ) scale(0.88);
+    opacity: 0.55;
   }
   100% {
-    transform: translate(-50%, -50%) scale(1.72);
+    transform: translate(
+      calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
+      calc(-50% + var(--dish-y, 0px) * var(--s, 1))
+    ) scale(1.48);
     opacity: 0;
   }
 }
 
-@keyframes orbitLaunch {
+@keyframes organicBloom {
   0% {
-    transform: translate3d(-50%, -50%, 0) scale(0.28) rotate(var(--launch-rot, 0deg));
+    transform: translate3d(
+      calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
+      calc(-50% + var(--dish-y, 0px) * var(--s, 1)),
+      0
+    ) scale(0.28);
     opacity: 0;
   }
-  18% {
+  22% {
     opacity: 1;
   }
-  52% {
+  58% {
     transform: translate3d(
       calc(-50% + var(--arc-x, 0px) * var(--s, 1)),
       calc(-50% + var(--arc-y, 0px) * var(--s, 1)),
       0
-    ) scale(1.06) rotate(calc(var(--rot, 0deg) * 1.4));
-    opacity: 1;
-  }
-  80% {
-    transform: translate3d(
-      calc(-50% + var(--dx, 0px) * 1.035 * var(--s, 1)),
-      calc(-50% + var(--dy, 0px) * 1.035 * var(--s, 1)),
-      0
-    ) scale(0.98) rotate(calc(var(--rot, 0deg) * 0.85));
+    ) scale(1.05);
     opacity: 1;
   }
   100% {
@@ -712,50 +647,50 @@
       calc(-50% + var(--dx, 0px) * var(--s, 1)),
       calc(-50% + var(--dy, 0px) * var(--s, 1)),
       0
-    ) scale(1) rotate(var(--rot, 0deg));
+    ) scale(1);
     opacity: 1;
   }
 }
 
-@keyframes orbitReassemble {
+@keyframes organicRetract {
   0% {
     transform: translate3d(
       calc(-50% + var(--dx, 0px) * var(--s, 1)),
       calc(-50% + var(--dy, 0px) * var(--s, 1)),
       0
-    ) scale(1) rotate(var(--rot, 0deg));
+    ) scale(1);
     opacity: 1;
-  }
-  75% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translate3d(-50%, -50%, 0) scale(0.24) rotate(0deg);
-    opacity: 0;
-  }
-}
-
-@keyframes pillPop {
-  0% {
-    transform: translateX(-50%) scale(0.35);
-    opacity: 0;
   }
   70% {
-    transform: translateX(-50%) scale(1.12);
-    opacity: 1;
+    opacity: 0.85;
   }
   100% {
-    transform: translateX(-50%) scale(1);
-    opacity: 1;
+    transform: translate3d(
+      calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
+      calc(-50% + var(--dish-y, 0px) * var(--s, 1)),
+      0
+    ) scale(0.25);
+    opacity: 0;
   }
 }
 
-@keyframes idleFloat {
+@keyframes labelReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes organicIdle {
   0%, 100% {
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -3px, 0);
+    transform: translate3d(0, -2.5px, 0);
   }
 }
 
@@ -764,16 +699,12 @@
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .explode-stage,
-  .explode-stage__rings,
   .plate-medallion,
   .plate-pulse-ring,
-  .orbit-node,
-  .orbit-node__float,
-  .orbit-node__card,
-  .orbit-node__qty,
-  .callout__mask-stroke,
-  .callout__highlight,
-  .callout__dot,
+  .organic-arc,
+  .organic-item,
+  .organic-item__float,
+  .organic-item__text,
   .ingredient-drawer {
     animation: none !important;
     transition-duration: 140ms !important;
@@ -784,7 +715,7 @@
     display: none;
   }
 
-  .explode-stage.is-exploded .orbit-node {
+  .explode-stage.is-exploded .organic-item {
     transform: translate3d(
       calc(-50% + var(--dx, 0px) * var(--s, 1)),
       calc(-50% + var(--dy, 0px) * var(--s, 1)),
@@ -793,12 +724,13 @@
     opacity: 1;
   }
 
-  .explode-stage.is-exploded .orbit-node__qty {
-    transform: translateX(-50%) scale(1);
+  .explode-stage.is-exploded .organic-item__text {
     opacity: 1;
+    transform: none;
   }
 
-  .explode-stage.is-exploded .callout__mask-stroke {
+  .explode-stage.is-exploded .organic-arc {
     stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
