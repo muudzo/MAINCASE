@@ -252,6 +252,7 @@
       prepTime: '5 min',
       prepMinutes: 5,
       image: 'assets/images/meal-vanillekwark.png',
+      bowlImage: 'assets/images/meal-vanillekwark-bowl.png',
       rotateImage: true,
       mediaBg: 'default',
       ingredients: [
@@ -399,6 +400,7 @@
       prepTime: '5 min',
       prepMinutes: 5,
       image: 'assets/images/meal-vanillekwark.png',
+      bowlImage: 'assets/images/meal-vanillekwark-bowl.png',
       rotateImage: true,
       mediaBg: 'default',
       ingredients: [
@@ -488,6 +490,7 @@
       prepTime: '5 min',
       prepMinutes: 5,
       image: 'assets/images/meal-vanillekwark.png',
+      bowlImage: 'assets/images/meal-vanillekwark-bowl.png',
       rotateImage: true,
       mediaBg: 'default',
       ingredients: [

@@ -3,96 +3,96 @@
 (function (global) {
   'use strict';
 
-  /* Asymmetric editorial coordinates matching Component 3 (N=2) & Component 4 (N=3) */
+  /* Tight, seamless coordinates matched to 3-strand braided rope mat (144px exploded diameter) */
   const LAYOUTS = {
     1: {
-      stageH: 256,
-      dishX: -58,
+      stageH: 232,
+      dishX: -56,
       dishY: 0,
       nodes: [
         {
-          dx: 96,
+          dx: 92,
           dy: 0,
           launchRot: -18,
-          path: 'M 192 128 Q 214 106 238 116'
+          path: 'M 192 116 Q 212 96 234 106'
         }
       ]
     },
     /* Component 3: Tomatensoep (Top-left + Bottom-right swooping arcs) */
     2: {
-      stageH: 344,
+      stageH: 312,
       dishX: 0,
-      dishY: 6,
+      dishY: 4,
       nodes: [
         {
           dx: -92,
-          dy: -108,
+          dy: -98,
           launchRot: -22,
-          path: 'M 155 106 Q 150 76 126 68'
+          path: 'M 154 96 Q 148 68 124 62'
         },
         {
           dx: 92,
-          dy: 108,
+          dy: 98,
           launchRot: 22,
-          path: 'M 195 250 Q 204 274 228 274'
+          path: 'M 196 226 Q 204 248 228 248'
         }
       ]
     },
     /* Component 4: Vanillekwark (Top-left, Top-right, Bottom-right swooping arcs) */
     3: {
-      stageH: 372,
+      stageH: 334,
       dishX: 0,
-      dishY: 4,
+      dishY: 2,
       nodes: [
         {
-          dx: -104,
-          dy: -116,
+          dx: -102,
+          dy: -104,
           launchRot: -24,
-          path: 'M 152 119 Q 146 86 120 78'
+          path: 'M 150 105 Q 144 74 118 68'
         },
         {
-          dx: 104,
-          dy: -116,
+          dx: 102,
+          dy: -104,
           launchRot: 24,
-          path: 'M 202 119 Q 208 86 234 78'
+          path: 'M 204 105 Q 210 74 236 68'
         },
         {
-          dx: 88,
-          dy: 118,
+          dx: 86,
+          dy: 106,
           launchRot: 18,
-          path: 'M 194 261 Q 202 288 226 288'
+          path: 'M 196 236 Q 204 260 226 260'
         }
       ]
     },
-    /* 4-ingredient organic quad (Romige pompoensoep) */
+    /* 4-ingredient balanced organic quad (Romige pompoensoep) */
     4: {
-      stageH: 380,
+      stageH: 344,
       dishX: 0,
       dishY: 0,
       nodes: [
         {
-          dx: -104,
-          dy: -120,
+          dx: -102,
+          dy: -108,
           launchRot: -24,
-          path: 'M 148 122 Q 140 88 118 78'
+          path: 'M 148 106 Q 140 76 118 68'
         },
         {
-          dx: 104,
-          dy: -120,
+          dx: 102,
+          dy: -108,
           launchRot: 24,
-          path: 'M 206 122 Q 214 88 236 78'
+          path: 'M 206 106 Q 214 76 236 68'
         },
         {
-          dx: -104,
-          dy: 120,
+          dx: -102,
+          dy: 108,
           launchRot: 20,
-          path: 'M 148 258 Q 138 292 116 296'
+          path: 'M 148 238 Q 138 268 116 272'
         },
         {
-          dx: 104,
-          dy: 120,
+          dx: 102,
+          dy: 108,
           launchRot: -20,
-          path: 'M 206 258 Q 216 292 238 296'
+          path: 'M 206 238 Q 216 268 238 272'
         }
       ]
     }
@@ -354,11 +354,12 @@
           >
             <span class="plate-medallion__frame">
               <img
-                class="${recipe.rotateImage ? 'plate-medallion__img--rotate' : 'plate-medallion__img'}"
-                src="${recipe.image}"
+                class="${recipe.bowlImage ? 'plate-medallion__img--bowl' : recipe.rotateImage ? 'plate-medallion__img--rotate' : 'plate-medallion__img'}"
+                src="${recipe.bowlImage || recipe.image}"
                 alt="${recipe.title}"
               />
             </span>
+            <img class="plate-medallion__mat" src="assets/images/woven-mat-ring.png" alt="" aria-hidden="true" />
             <span class="plate-medallion__cta">Tik om te ontploffen</span>
           </button>
 
