@@ -94,6 +94,8 @@
       id: 'pompoen',
       aisle: 'groenten',
       listName: 'Pompoen',
+      culinaryName: 'Flespompoen',
+      culinaryImage: 'assets/images/ingredients/ing-pompoen.png',
       listQty: '300 g',
       ah: {
         name: 'AH Flespompoen stukjes',
@@ -109,8 +111,10 @@
     tomaten: {
       id: 'tomaten',
       aisle: 'groenten',
-      listName: 'Tomaten',
-      listQty: '500 g',
+      listName: 'Tomatenpassata',
+      culinaryName: 'Tomatenpassata',
+      culinaryImage: 'assets/images/ingredients/ing-passata.png',
+      listQty: '400 ml',
       ah: {
         name: 'AH Tomaten',
         size: '500 g',
@@ -125,8 +129,10 @@
     kwark: {
       id: 'kwark',
       aisle: 'zuivel',
-      listName: 'Vanillekwark / Magere kwark',
-      listQty: '250 g',
+      listName: 'Magere naturelkwark',
+      culinaryName: 'Magere naturelkwark',
+      culinaryImage: 'assets/images/ingredients/ing-kwark.png',
+      listQty: '100 g',
       ah: {
         name: 'De Zaanse Hoeve Magere kwark',
         size: '1 kg',
@@ -143,6 +149,8 @@
       id: 'karnemelk',
       aisle: 'zuivel',
       listName: 'Karnemelk',
+      culinaryName: 'Naturel karnemelk',
+      culinaryImage: 'assets/images/ingredients/ing-melk.png',
       listQty: '250 ml',
       ah: {
         name: 'AH Karnemelk',
@@ -158,8 +166,10 @@
     melk: {
       id: 'melk',
       aisle: 'zuivel',
-      listName: 'Melk',
-      listQty: '1 L',
+      listName: 'Magere melk',
+      culinaryName: 'Magere melk',
+      culinaryImage: 'assets/images/ingredients/ing-melk.png',
+      listQty: '50 ml',
       ah: {
         name: 'Campina Halfvolle melk',
         size: '1,5 L',
@@ -176,6 +186,8 @@
       id: 'ui',
       aisle: 'overig',
       listName: 'Ui',
+      culinaryName: 'Gele ui',
+      culinaryImage: 'assets/images/prod-ah-uien.png',
       listQty: '1 stuk',
       ah: {
         name: 'AH Gele uien',
@@ -192,7 +204,9 @@
       id: 'bouillon',
       aisle: 'overig',
       listName: 'Groentebouillon',
-      listQty: '1 blokje',
+      culinaryName: 'Groentebouillon',
+      culinaryImage: 'assets/images/ingredients/ing-bouillon.png',
+      listQty: '500 ml',
       ah: {
         name: 'AH Bouillon groente',
         size: '120 g',
@@ -207,8 +221,10 @@
     vanille: {
       id: 'vanille',
       aisle: 'overig',
-      listName: 'Vanille aroma',
-      listQty: '1 tl',
+      listName: 'Vanillearoma zonder suiker',
+      culinaryName: 'Vanillearoma zonder suiker',
+      culinaryImage: 'assets/images/ingredients/ing-vanille.png',
+      listQty: '2 druppels',
       ah: {
         name: 'Dr. Oetker Vanille Aroma',
         size: '38 ml',
@@ -239,14 +255,14 @@
       rotateImage: true,
       mediaBg: 'default',
       ingredients: [
-        { productId: 'kwark', amount: '200 g' },
-        { productId: 'melk', amount: '75 ml' },
-        { productId: 'vanille', amount: '1 tl' }
+        { productId: 'kwark', amount: '100 g', label: 'Magere naturelkwark' },
+        { productId: 'melk', amount: '50 ml', label: 'Magere melk' },
+        { productId: 'vanille', amount: '2 druppels', label: 'Vanillearoma zonder suiker' }
       ],
       steps: [
-        'Schep 200 g magere kwark in een ruime kom.',
-        'Schenk 75 ml halfvolle melk erbij en roer met een garde tot een gladde, vloeibare massa.',
-        'Voeg 1 theelepel vanille aroma toe en meng nogmaals goed door.',
+        'Schep 100 g magere naturelkwark in een ruime kom.',
+        'Schenk 50 ml magere melk erbij en roer met een garde tot een gladde, vloeibare massa.',
+        'Voeg 2 druppels vanillearoma zonder suiker toe en meng nogmaals goed door.',
         'Controleer of de kwark makkelijk van een lepel afloopt; voeg zo nodig een scheutje extra melk toe.'
       ]
     },
@@ -311,15 +327,14 @@
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
-        { productId: 'tomaten', amount: '500 g' },
-        { productId: 'ui', amount: '1 stuk' },
-        { productId: 'bouillon', amount: '1 blokje' }
+        { productId: 'tomaten', amount: '400 ml', label: 'Tomatenpassata' },
+        { productId: 'bouillon', amount: '500 ml', label: 'Groentebouillon' }
       ],
       steps: [
-        'Snijd de tomaten en ui grof en doe ze in een soeppan met 400 ml water.',
-        'Voeg het groentebouillonblokje toe en kook 15 minuten zachtjes tot alles gaar is.',
-        'Pureer de soep volledig glad met een staafmixer.',
-        'Haal de soep door een fijne zeef zodat er geen velletjes of pitjes achterblijven.'
+        'Schenk 400 ml tomatenpassata en 500 ml groentebouillon samen in een soeppan.',
+        'Breng al roerend aan de kook en laat 15 minuten zachtjes pruttelen.',
+        'Pureer kort met een staafmixer voor een zijdezachte, egale structuur.',
+        'Haal desgewenst door een fijne zeef en serveer lauwwarm.'
       ]
     },
 

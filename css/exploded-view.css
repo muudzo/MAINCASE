@@ -1,0 +1,685 @@
+/* ==========================================================================
+   PUNCHY TACTILE ORGANIC EXPLODED PLATE — Component 3 & Component 4
+   Intact bowl tap -> Elastic squish + pop -> Shockwaves & sparks -> Bouncy bloom
+   ========================================================================== */
+
+.screen--plate-exploded {
+  padding: 10px 24px 28px;
+}
+
+.plate-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.plate-topbar .back-btn {
+  margin-bottom: 0;
+}
+
+.plate-topbar__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Top Bar Action Pills */
+.plate-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+
+.plate-mode-pill:hover {
+  background: var(--color-surface-active);
+}
+
+.plate-mode-pill:active {
+  transform: scale(0.95);
+}
+
+.plate-mode-pill--replay {
+  background: var(--color-primary);
+  color: var(--color-white);
+  border-color: var(--color-primary);
+}
+
+.plate-mode-pill--replay:hover {
+  background: var(--color-primary-hover);
+}
+
+.plate-mode-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transition: transform 240ms var(--ease-spring), background-color 180ms ease;
+}
+
+.plate-mode-pill[aria-expanded="true"] {
+  background: var(--color-surface-active);
+}
+
+.plate-mode-pill[aria-expanded="true"] .plate-mode-pill__dot {
+  background: var(--color-primary);
+  transform: scale(1.25);
+}
+
+/* Compact Header & Meta Strip */
+.plate-header {
+  margin-bottom: 4px;
+}
+
+.plate-header__eyebrow {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-accent);
+}
+
+.plate-header__title {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.plate-header__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plate-header__desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--color-primary);
+  opacity: 0.9;
+}
+
+.plate-header__time {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-surface-tint);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   CLEAN WHITE GALLERY STAGE (354px coordinate system scaled via --s)
+   ========================================================================== */
+.explode-stage {
+  position: relative;
+  width: 100%;
+  max-width: 354px;
+  height: calc(var(--stage-h, 372px) * var(--s, 1));
+  margin: 4px auto 6px;
+  background: var(--color-surface);
+  user-select: none;
+  touch-action: manipulation;
+  overflow: visible;
+}
+
+/* Inviting Ambient Tap Ripple around Intact Bowl */
+.plate-tap-sonar {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(174px * var(--s, 1));
+  height: calc(174px * var(--s, 1));
+  border-radius: 50%;
+  border: 2px solid rgba(1, 101, 153, 0.35);
+  transform: translate(-50%, -50%) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.explode-stage:not(.is-exploded):not(.is-animating) .plate-tap-sonar {
+  animation: tapSonar 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Double Explosive Shockwave Rings (driven by Web Animations API on burst) */
+.plate-shockwave {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(158px * var(--s, 1));
+  height: calc(158px * var(--s, 1));
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.plate-shockwave--primary {
+  border: 3px solid var(--color-primary);
+  background: radial-gradient(circle, rgba(219, 233, 241, 0.36) 0%, rgba(219, 233, 241, 0) 70%);
+}
+
+.plate-shockwave--warm {
+  border: 2.5px solid #d9a76a;
+}
+
+/* Radial Burst Sparks Layer */
+.burst-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+.burst-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   SOLID CURVED ORGANIC TEAL ARCS (SVG Overlay)
+   ========================================================================== */
+.organic-arcs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.organic-arc {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-dasharray: 102;
+  stroke-dashoffset: 102;
+  opacity: 0;
+  transition: stroke-width 180ms ease, stroke 180ms ease, opacity 200ms ease;
+}
+
+.explode-stage.is-exploded .organic-arc {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.explode-stage.has-spotlight .organic-arc:not(.is-active) {
+  opacity: 0.22;
+}
+
+.explode-stage.has-spotlight .organic-arc.is-active {
+  stroke: var(--color-accent);
+  stroke-width: 3.3;
+  opacity: 1;
+}
+
+/* ==========================================================================
+   CENTER WOVEN WARM-CERAMIC BOWL (Matching Component 3 & Component 4)
+   ========================================================================== */
+.plate-medallion {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(168px * var(--s, 1));
+  height: calc(168px * var(--s, 1));
+  border-radius: 50%;
+  padding: calc(13px * var(--s, 1));
+  z-index: 5;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  background:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      #f2d8b4 0px,
+      #dfb680 2px,
+      #f7e5ca 3.6px,
+      #d4a46a 5.2px
+    );
+  box-shadow:
+    0 14px 30px rgba(132, 92, 46, 0.22),
+    0 3px 8px rgba(132, 92, 46, 0.16),
+    inset 0 1px 2px rgba(255, 250, 240, 0.82),
+    inset 0 -2px 5px rgba(154, 106, 52, 0.28);
+  transition: box-shadow 220ms ease;
+}
+
+.plate-medallion:hover {
+  box-shadow:
+    0 18px 36px rgba(132, 92, 46, 0.28),
+    0 4px 10px rgba(132, 92, 46, 0.18),
+    inset 0 1px 2px rgba(255, 250, 240, 0.88),
+    inset 0 -2px 5px rgba(154, 106, 52, 0.32);
+}
+
+.plate-medallion:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 6px;
+}
+
+.explode-stage.is-exploded .plate-medallion {
+  transform: translate3d(
+    calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
+    calc(-50% + var(--dish-y, 0px) * var(--s, 1)),
+    0
+  ) scale(0.87);
+}
+
+.plate-medallion__frame {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f6f3ee;
+  box-shadow:
+    0 0 0 2.5px #f8f2e8,
+    inset 0 2px 8px rgba(90, 58, 24, 0.16);
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+.plate-medallion__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.16);
+}
+
+.plate-medallion__img--rotate {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(152px * var(--s, 1));
+  height: calc(228px * var(--s, 1));
+  transform: translate(-50%, -50%) rotate(90deg);
+  object-fit: cover;
+}
+
+/* Inviting Tap CTA Pill below intact bowl */
+.plate-medallion__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  box-shadow: 0 8px 18px rgba(0, 71, 108, 0.3);
+  transition: opacity 180ms ease, transform 200ms var(--ease-spring);
+}
+
+.explode-stage:not(.is-exploded):not(.is-animating) .plate-medallion__cta {
+  animation: ctaNudge 2.2s ease-in-out infinite;
+}
+
+.explode-stage.is-exploded .plate-medallion__cta,
+.explode-stage.is-animating .plate-medallion__cta {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.6);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   BORDERLESS FLOATING CULINARY INGREDIENTS + #DBE9F1 HIGHLIGHTED LABELS
+   ========================================================================== */
+.orbit-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.organic-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(124px * var(--s, 1));
+  padding: 2px;
+  background: transparent;
+  border: none;
+  transform: translate3d(-50%, -50%, 0) scale(0.18);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  text-align: center;
+  transition: opacity 200ms ease;
+}
+
+.explode-stage.is-exploded .organic-item {
+  transform: translate3d(
+    calc(-50% + var(--dx, 0px) * var(--s, 1)),
+    calc(-50% + var(--dy, 0px) * var(--s, 1)),
+    0
+  ) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.organic-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+.organic-item__float {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 240ms var(--ease-spring);
+}
+
+.explode-stage.is-exploded:not(.is-animating):not(.has-spotlight) .organic-item__float {
+  animation: organicIdle 3.6s ease-in-out calc(var(--i, 0) * -0.85s) infinite;
+}
+
+.organic-item:hover .organic-item__float,
+.organic-item.is-active .organic-item__float {
+  animation-play-state: paused;
+}
+
+.organic-item:hover .organic-item__float {
+  transform: scale(1.08);
+}
+
+.organic-item__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(64px * var(--s, 1));
+  height: calc(58px * var(--s, 1));
+  border-radius: 50%;
+  transition: transform 240ms var(--ease-spring), background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.organic-item__img {
+  width: calc(62px * var(--s, 1));
+  height: calc(56px * var(--s, 1));
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.organic-item__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transform: scale(0.72) translateY(6px);
+}
+
+.explode-stage.is-exploded .organic-item__text {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Signature pale-blue highlight mark behind ingredient name */
+.organic-item__name {
+  display: inline;
+  background: var(--color-surface-active);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.organic-item__qty {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--color-primary);
+  line-height: 1.25;
+}
+
+/* Spotlight Active & Dimmed States */
+.explode-stage.has-spotlight .organic-item:not(.is-active) {
+  opacity: 0.4;
+}
+
+.explode-stage.has-spotlight .organic-item:not(.is-active) .organic-item__float {
+  transform: scale(0.92);
+}
+
+.explode-stage.has-spotlight .organic-item.is-active {
+  z-index: 8;
+  opacity: 1;
+}
+
+.explode-stage.has-spotlight .organic-item.is-active .organic-item__float {
+  transform: scale(1.1);
+}
+
+.explode-stage.has-spotlight .organic-item.is-active .organic-item__visual {
+  background: rgba(219, 233, 241, 0.54);
+  box-shadow: 0 0 0 5px rgba(219, 233, 241, 0.4);
+}
+
+.explode-stage.has-spotlight .organic-item.is-active .organic-item__name {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* Subtle Caption under Exploded Diagram */
+.explode-caption {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-accent);
+  margin: 0 0 4px;
+  min-height: 18px;
+  transition: opacity 200ms ease;
+}
+
+/* ==========================================================================
+   INLINE SUPERMARKET PRODUCT DRAWER (AH / Jumbo detail on ingredient tap)
+   ========================================================================== */
+.ingredient-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows 280ms var(--ease-drawer, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 220ms ease,
+    margin-top 280ms var(--ease-drawer, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.ingredient-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 10px;
+}
+
+.ingredient-drawer__inner {
+  overflow: hidden;
+}
+
+.ingredient-drawer__card {
+  background: var(--color-surface-tint);
+  border: 1.5px solid var(--color-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ingredient-drawer__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ingredient-drawer__media {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid rgba(0, 71, 108, 0.2);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ingredient-drawer__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ingredient-drawer__info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ingredient-drawer__name {
+  margin: 0 0 3px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
+.ingredient-drawer__meta {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-primary);
+  opacity: 0.85;
+}
+
+.ingredient-drawer__amount {
+  flex: 0 0 auto;
+  background: var(--color-primary);
+  color: var(--color-white);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ingredient-drawer__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 71, 108, 0.14);
+}
+
+.ingredient-drawer__store-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.ingredient-drawer__stores {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.mini-store-btn {
+  min-height: 32px;
+  min-width: 64px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mini-store-btn.is-active {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* ==========================================================================
+   AMBIENT IDLE KEYFRAMES
+   ========================================================================== */
+@keyframes tapSonar {
+  0% {
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.55;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.34);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.34);
+    opacity: 0;
+  }
+}
+
+@keyframes ctaNudge {
+  0%, 100% {
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+@keyframes organicIdle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -3px, 0);
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION ACCESSIBILITY FALLBACK
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .plate-tap-sonar,
+  .plate-medallion__cta,
+  .organic-item__float {
+    animation: none !important;
+  }
+}
