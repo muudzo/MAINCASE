@@ -270,22 +270,22 @@
         {
           title: 'Doe de kwark in een kom',
           text: 'Doe 100 gram magere kwark in een kom.',
-          image: 'assets/images/steps/vanille-step-1.webp'
+          image: 'assets/images/steps/vanille-step-1.webp?v=2'
         },
         {
           title: 'Voeg de melk toe',
           text: 'Voeg 50 ml magere melk toe aan de kwark.',
-          image: 'assets/images/steps/vanille-step-2.webp'
+          image: 'assets/images/steps/vanille-step-2.webp?v=2'
         },
         {
           title: 'Voeg het vanille toe',
           text: 'Voeg 2 tot 3 druppels vanille aroma of Vanille bourbon toe.',
-          image: 'assets/images/steps/vanille-step-3.webp'
+          image: 'assets/images/steps/vanille-step-3.webp?v=2'
         },
         {
           title: 'Roer alles goed door',
           text: 'Roer totdat de kwark vloeibaar en glad is, zonder klontjes.',
-          image: 'assets/images/steps/vanille-step-4.webp'
+          image: 'assets/images/steps/vanille-step-4.webp?v=2'
         }
       ],
       cookDone: {
