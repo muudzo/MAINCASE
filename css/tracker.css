@@ -362,3 +362,47 @@
   text-align: center;
   line-height: 1.35;
 }
+
+.research-source-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #eaf3f8;
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.research-source-tab {
+  height: 32px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #2f556a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.research-source-tab.is-active {
+  background: #ffffff;
+  color: #00476c;
+  box-shadow: 0 2px 6px rgba(0, 71, 108, 0.12);
+}
+
+.research-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #2b6b4d;
+  background: #e7f6ee;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.research-sync-pill--local {
+  color: #4b7085;
+  background: #e9f2f7;
+}

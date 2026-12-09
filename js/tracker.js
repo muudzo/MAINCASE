@@ -1,26 +1,30 @@
 /* ==========================================================================
    PASSIVE IN-PERSON RESEARCH CLICK TRACKER (4-Hour Time-Window Buckets)
-   - Zero impact on app layout, buttons, or animations (wrapped in try/catch)
-   - Groups every event into clean 4-hour local windows (00-04, 04-08, 08-12,
-     12-16, 16-20, 20-24) so developer testing windows can be excluded/deleted
-   - Deduplicates rapid double-taps & collapses nested child taps into 1 row
-   - Hidden Researcher Panel: open via ?research=1, Shift+Alt+R, or 5 quick
-     taps along the top edge (top 44px) of the screen
+   - Always active automatically (no toggling needed!)
+   - Silently beams deduped click batches in the background to /api/track
+     (stored in private Vercel Blob by 4-hour window, synced across all phones)
+   - Graceful offline/local fallback in localStorage (zero impact on app)
+   - Hidden Researcher Panel: ?research=1, Shift+Alt+R, or 5 quick taps on
+     the top edge (top 48px)
    ========================================================================== */
 
 (function (global) {
   'use strict';
 
   const LOG_STORAGE_KEY = 'maincase_research_events_v1';
+  const QUEUE_STORAGE_KEY = 'maincase_research_queue_v1';
   const META_STORAGE_KEY = 'maincase_research_meta_v1';
   const MAX_EVENTS = 6000;
   const BLOCK_HOURS = 4;
   const CLICK_DEDUPE_MS = 220;
+  const FLUSH_INTERVAL_MS = 5000;
+  const FLUSH_BATCH_TRIGGER = 4;
   const UNLOCK_TAP_COUNT = 5;
   const UNLOCK_WINDOW_MS = 1600;
   const UNLOCK_TOP_BAND_PX = 48;
 
   let events = [];
+  let uploadQueue = [];
   let meta = {
     participantId: 'P01',
     paused: false
@@ -32,12 +36,30 @@
   let lastClickSignature = '';
   let lastClickTimeMs = 0;
 
+  let isFlushing = false;
+  let cloudAvailable = null; // null = unknown, true = reachable, false = local-only
   let unlockTaps = [];
   let panelEl = null;
+  let panelSource = 'cloud'; // 'cloud' | 'local'
+  let cloudState = {
+    loading: false,
+    error: null,
+    windows: [],
+    recent: [],
+    totalEvents: 0
+  };
   let selectedWindowKeys = new Set();
 
   function pad2(n) {
     return String(n).padStart(2, '0');
+  }
+
+  function isHttpOrigin() {
+    try {
+      return global.location.protocol === 'http:' || global.location.protocol === 'https:';
+    } catch (_) {
+      return false;
+    }
   }
 
   function getFourHourWindow(dateObj) {
@@ -75,6 +97,16 @@
     }
 
     try {
+      const rawQueue = global.localStorage.getItem(QUEUE_STORAGE_KEY);
+      if (rawQueue) {
+        const parsed = JSON.parse(rawQueue);
+        if (Array.isArray(parsed)) uploadQueue = parsed;
+      }
+    } catch (_) {
+      uploadQueue = [];
+    }
+
+    try {
       const rawMeta = global.localStorage.getItem(META_STORAGE_KEY);
       if (rawMeta) {
         const parsed = JSON.parse(rawMeta);
@@ -106,7 +138,18 @@
       }
       global.localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(events));
     } catch (_) {
-      /* Ignore storage quota / private mode errors */
+      /* ignore */
+    }
+  }
+
+  function saveQueue() {
+    try {
+      if (uploadQueue.length > 500) {
+        uploadQueue = uploadQueue.slice(uploadQueue.length - 500);
+      }
+      global.localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(uploadQueue));
+    } catch (_) {
+      /* ignore */
     }
   }
 
@@ -133,6 +176,53 @@
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, maxLen || 60);
+  }
+
+  /* ========================================================================
+     AUTOMATIC BACKGROUND CLOUD SYNC (/api/track -> Vercel Blob)
+     ======================================================================== */
+  async function flushQueue(useBeacon) {
+    if (!isHttpOrigin() || uploadQueue.length === 0) return;
+    if (cloudAvailable === false && !useBeacon) return;
+    if (isFlushing && !useBeacon) return;
+
+    const batch = uploadQueue.slice(0, 150);
+    const payload = JSON.stringify({ events: batch });
+
+    if (useBeacon && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      try {
+        const ok = navigator.sendBeacon('/api/track', new Blob([payload], { type: 'text/plain' }));
+        if (ok) {
+          uploadQueue = uploadQueue.slice(batch.length);
+          saveQueue();
+        }
+      } catch (_) {
+        /* ignore */
+      }
+      return;
+    }
+
+    isFlushing = true;
+    try {
+      const res = await fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      });
+      if (res.ok) {
+        cloudAvailable = true;
+        uploadQueue = uploadQueue.slice(batch.length);
+        saveQueue();
+      } else if (res.status === 404 || res.status === 405 || res.status === 501) {
+        /* Running on static local server without /api routes */
+        cloudAvailable = false;
+      }
+    } catch (_) {
+      /* Offline or local server — silently retry later */
+    } finally {
+      isFlushing = false;
+    }
   }
 
   function pushEvent(payload) {
@@ -164,11 +254,20 @@
 
     events.push(record);
     saveEvents();
+
+    uploadQueue.push(record);
+    saveQueue();
+
+    if (uploadQueue.length >= FLUSH_BATCH_TRIGGER) {
+      flushQueue(false);
+    }
   }
 
   function getClickCoords(e) {
     const shell = document.getElementById('app-shell');
-    const rect = shell ? shell.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth || 1, height: window.innerHeight || 1 };
+    const rect = shell
+      ? shell.getBoundingClientRect()
+      : { left: 0, top: 0, width: window.innerWidth || 1, height: window.innerHeight || 1 };
     const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / (rect.width || 1)) * 100));
     const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / (rect.height || 1)) * 100));
     return {
@@ -192,14 +291,16 @@
 
     if (unlockTaps.length >= UNLOCK_TAP_COUNT) {
       unlockTaps = [];
-      /* Strip the rapid dead_click unlock taps from the last 1.6s so opening the panel leaves zero noise */
       const cutoff = now - UNLOCK_WINDOW_MS - 100;
-      events = events.filter((ev) => {
+      const keep = (ev) => {
         if (ev.event_type !== 'dead_click') return true;
         const ts = Date.parse(ev.timestamp_iso);
         return Number.isNaN(ts) || ts < cutoff;
-      });
+      };
+      events = events.filter(keep);
+      uploadQueue = uploadQueue.filter(keep);
       saveEvents();
+      saveQueue();
       openPanel();
       return true;
     }
@@ -213,7 +314,6 @@
 
       if (handleSecretUnlockTap(e)) return;
 
-      /* Only track clicks inside the app shell */
       const shell = document.getElementById('app-shell');
       if (shell && !shell.contains(e.target)) return;
 
@@ -282,7 +382,7 @@
         });
       }
     } catch (_) {
-      /* Never let analytics interfere with the prototype */
+      /* Never interfere with prototype */
     }
   }
 
@@ -319,7 +419,7 @@
   /* ========================================================================
      4-HOUR WINDOW AGGREGATION & CSV EXPORT
      ======================================================================== */
-  function getGroupedWindows() {
+  function getLocalGroupedWindows() {
     const map = new Map();
     events.forEach((ev) => {
       const key = ev.window_key;
@@ -328,22 +428,33 @@
           key,
           label: ev.window_label.replace(' ', ' · ').replace(/(\d{2}:\d{2})-(\d{2}:\d{2})/, '$1–$2'),
           sortTs: ev.window_sort || 0,
-          events: [],
           actionClicks: 0,
           deadClicks: 0,
           screenViews: 0,
+          totalEvents: 0,
           participants: new Set()
         });
       }
       const bucket = map.get(key);
-      bucket.events.push(ev);
+      bucket.totalEvents += 1;
       if (ev.event_type === 'action_click') bucket.actionClicks += 1;
       else if (ev.event_type === 'dead_click') bucket.deadClicks += 1;
       else if (ev.event_type === 'screen_view') bucket.screenViews += 1;
       if (ev.participant_id) bucket.participants.add(ev.participant_id);
     });
 
-    return Array.from(map.values()).sort((a, b) => b.sortTs - a.sortTs);
+    return Array.from(map.values())
+      .map((b) => ({
+        key: b.key,
+        label: b.label,
+        sortTs: b.sortTs,
+        actionClicks: b.actionClicks,
+        deadClicks: b.deadClicks,
+        screenViews: b.screenViews,
+        totalEvents: b.totalEvents,
+        participants: Array.from(b.participants).sort()
+      }))
+      .sort((a, b) => b.sortTs - a.sortTs);
   }
 
   function escapeCsvCell(val) {
@@ -395,16 +506,77 @@
       lines.push(row.map(escapeCsvCell).join(','));
     });
 
-    /* UTF-8 BOM ensures Excel opens Dutch characters (ë, é) cleanly */
     return '\uFEFF' + lines.join('\r\n');
   }
 
-  function getSelectedEvents() {
-    return events.filter((ev) => selectedWindowKeys.has(ev.window_key));
+  function getActiveWindows() {
+    return panelSource === 'cloud' ? cloudState.windows : getLocalGroupedWindows();
   }
 
-  function downloadSelectedCsv() {
-    const filtered = getSelectedEvents();
+  async function refreshCloudData() {
+    if (!isHttpOrigin()) {
+      cloudAvailable = false;
+      panelSource = 'local';
+      renderPanelContent();
+      return;
+    }
+
+    cloudState.loading = true;
+    cloudState.error = null;
+    renderPanelContent();
+
+    try {
+      await flushQueue(false);
+      const res = await fetch('/api/export', { cache: 'no-store' });
+      if (!res.ok) {
+        if (res.status === 404 || res.status === 405 || res.status === 501 || res.status === 503) {
+          cloudAvailable = false;
+          panelSource = 'local';
+          cloudState.loading = false;
+          renderPanelContent();
+          return;
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      cloudAvailable = true;
+      cloudState.windows = Array.isArray(data.windows) ? data.windows : [];
+      cloudState.recent = Array.isArray(data.recent) ? data.recent : [];
+      cloudState.totalEvents = Number(data.totalEvents) || 0;
+      cloudState.error = null;
+    } catch (err) {
+      cloudState.error = 'Cloud tijdelijk onbereikbaar — lokaal overzicht blijft beschikbaar.';
+    } finally {
+      cloudState.loading = false;
+      renderPanelContent();
+    }
+  }
+
+  async function downloadSelectedCsv() {
+    const keys = Array.from(selectedWindowKeys).sort();
+    if (!keys.length) {
+      if (global.AppUI && global.AppUI.showToast) {
+        global.AppUI.showToast('Selecteer eerst minstens één 4-uursblok');
+      }
+      return;
+    }
+
+    if (panelSource === 'cloud' && cloudAvailable) {
+      await flushQueue(false);
+      const url = `/api/export?windows=${encodeURIComponent(keys.join(','))}&format=csv`;
+      const a = document.createElement('a');
+      a.href = url;
+      a.setAttribute('data-research-ui', 'true');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      if (global.AppUI && global.AppUI.showToast) {
+        global.AppUI.showToast('Cloud CSV wordt gedownload…');
+      }
+      return;
+    }
+
+    const filtered = events.filter((ev) => selectedWindowKeys.has(ev.window_key));
     if (!filtered.length) {
       if (global.AppUI && global.AppUI.showToast) {
         global.AppUI.showToast('Geen events in geselecteerde 4-uursblokken');
@@ -413,7 +585,6 @@
     }
 
     const csv = buildCsv(filtered);
-    const keys = Array.from(selectedWindowKeys).sort();
     const suffix = keys.length === 1 ? keys[0] : `${keys[0]}_to_${keys[keys.length - 1]}`;
     const filename = `maincase-research-${suffix}.csv`;
 
@@ -433,21 +604,44 @@
     }
   }
 
-  function copySelectedCsv() {
-    const filtered = getSelectedEvents();
-    if (!filtered.length) {
-      if (global.AppUI && global.AppUI.showToast) {
-        global.AppUI.showToast('Geen events om te kopiëren');
-      }
-      return;
-    }
-    const csv = buildCsv(filtered).replace(/^\uFEFF/, '');
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(csv).then(() => {
+  async function copySelectedCsv() {
+    const keys = Array.from(selectedWindowKeys).sort();
+    if (!keys.length) return;
+
+    let csvText = '';
+    let rowCount = 0;
+
+    if (panelSource === 'cloud' && cloudAvailable) {
+      try {
+        await flushQueue(false);
+        const res = await fetch(`/api/export?windows=${encodeURIComponent(keys.join(','))}&format=csv`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('export failed');
+        csvText = (await res.text()).replace(/^\uFEFF/, '');
+        rowCount = Math.max(0, csvText.trim().split(/\r?\n/).length - 1);
+      } catch (_) {
         if (global.AppUI && global.AppUI.showToast) {
-          global.AppUI.showToast(`CSV gekopieerd (${filtered.length} rijen)`);
+          global.AppUI.showToast('Kon cloud CSV niet ophalen');
         }
-      }).catch(() => {});
+        return;
+      }
+    } else {
+      const filtered = events.filter((ev) => selectedWindowKeys.has(ev.window_key));
+      if (!filtered.length) return;
+      csvText = buildCsv(filtered).replace(/^\uFEFF/, '');
+      rowCount = filtered.length;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(csvText)
+        .then(() => {
+          if (global.AppUI && global.AppUI.showToast) {
+            global.AppUI.showToast(`CSV gekopieerd (${rowCount} rijen)`);
+          }
+        })
+        .catch(() => {});
     }
   }
 
@@ -455,17 +649,15 @@
      HIDDEN RESEARCHER PANEL UI
      ======================================================================== */
   function syncDefaultSelection() {
-    const windows = getGroupedWindows();
+    const windows = getActiveWindows();
     const currentKey = getFourHourWindow(new Date()).key;
 
-    /* Remove keys that no longer exist */
     Array.from(selectedWindowKeys).forEach((k) => {
       if (!windows.some((w) => w.key === k)) {
         selectedWindowKeys.delete(k);
       }
     });
 
-    /* Default to current 4-hour block if present, otherwise most recent block */
     if (selectedWindowKeys.size === 0 && windows.length > 0) {
       const hasCurrent = windows.some((w) => w.key === currentKey);
       selectedWindowKeys.add(hasCurrent ? currentKey : windows[0].key);
@@ -485,53 +677,67 @@
     syncDefaultSelection();
 
     const currentWin = getFourHourWindow(new Date());
-    const windows = getGroupedWindows();
-    const selectedEvents = getSelectedEvents();
-    const recent = selectedEvents.slice(-5).reverse();
+    const windows = getActiveWindows();
+    const selectedCount = windows
+      .filter((w) => selectedWindowKeys.has(w.key))
+      .reduce((acc, w) => acc + (w.totalEvents || 0), 0);
 
-    const blocksHtml = windows.length
-      ? windows
-          .map((w) => {
-            const isChecked = selectedWindowKeys.has(w.key);
-            const isCurrent = w.key === currentWin.key;
-            const pids = Array.from(w.participants).join(', ') || '—';
-            return `
-              <div class="research-block ${isChecked ? 'is-selected' : ''}" data-research-ui="true" data-block-key="${escapeHtml(w.key)}">
-                <label class="research-block__left" data-research-ui="true">
-                  <input
-                    type="checkbox"
-                    class="research-block__check"
-                    data-research-action="toggle-window"
-                    data-window-key="${escapeHtml(w.key)}"
-                    ${isChecked ? 'checked' : ''}
-                  />
-                  <span class="research-block__info">
-                    <span class="research-block__title">
-                      ${escapeHtml(w.label)}
-                      ${isCurrent ? '<span class="research-badge">Nu actief</span>' : ''}
-                    </span>
-                    <span class="research-block__meta">
-                      ${w.actionClicks} clicks · ${w.deadClicks} dead clicks · ${w.screenViews} schermen · IDs: ${escapeHtml(pids)}
-                    </span>
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  class="research-block__del"
-                  data-research-action="delete-window"
-                  data-window-key="${escapeHtml(w.key)}"
-                  title="Verwijder dit 4-uursblok"
-                >
-                  Wis
-                </button>
-              </div>
-            `;
-          })
-          .join('')
-      : `<div class="research-empty">Nog geen events vastgelegd. Gebruik de app om klikdata in 4-uursblokken te verzamelen.</div>`;
+    const recentSource =
+      panelSource === 'cloud'
+        ? cloudState.recent.filter((ev) => selectedWindowKeys.has(ev.window_key)).slice(0, 5)
+        : events
+            .filter((ev) => selectedWindowKeys.has(ev.window_key))
+            .slice(-5)
+            .reverse();
 
-    const recentHtml = recent.length
-      ? recent
+    const blocksHtml =
+      panelSource === 'cloud' && cloudState.loading
+        ? `<div class="research-empty">4-uursblokken ophalen uit Vercel Cloud…</div>`
+        : panelSource === 'cloud' && cloudState.error
+          ? `<div class="research-empty">${escapeHtml(cloudState.error)}</div>`
+          : windows.length
+            ? windows
+                .map((w) => {
+                  const isChecked = selectedWindowKeys.has(w.key);
+                  const isCurrent = w.key === currentWin.key;
+                  const pids = Array.isArray(w.participants) && w.participants.length ? w.participants.join(', ') : '—';
+                  return `
+                    <div class="research-block ${isChecked ? 'is-selected' : ''}" data-research-ui="true" data-block-key="${escapeHtml(w.key)}">
+                      <label class="research-block__left" data-research-ui="true">
+                        <input
+                          type="checkbox"
+                          class="research-block__check"
+                          data-research-action="toggle-window"
+                          data-window-key="${escapeHtml(w.key)}"
+                          ${isChecked ? 'checked' : ''}
+                        />
+                        <span class="research-block__info">
+                          <span class="research-block__title">
+                            ${escapeHtml(w.label)}
+                            ${isCurrent ? '<span class="research-badge">Nu actief</span>' : ''}
+                          </span>
+                          <span class="research-block__meta">
+                            ${w.actionClicks} clicks · ${w.deadClicks} dead clicks · ${w.screenViews} schermen · IDs: ${escapeHtml(pids)}
+                          </span>
+                        </span>
+                      </label>
+                      <button
+                        type="button"
+                        class="research-block__del"
+                        data-research-action="delete-window"
+                        data-window-key="${escapeHtml(w.key)}"
+                        title="Verwijder dit 4-uursblok"
+                      >
+                        Wis
+                      </button>
+                    </div>
+                  `;
+                })
+                .join('')
+            : `<div class="research-empty">Nog geen events vastgelegd in deze weergave. Klikken worden automatisch opgeslagen in 4-uursblokken.</div>`;
+
+    const recentHtml = recentSource.length
+      ? recentSource
           .map(
             (ev) => `
               <div class="research-recent__item">
@@ -545,18 +751,51 @@
           .join('')
       : '';
 
+    const syncBadge =
+      cloudAvailable === true
+        ? `<span class="research-sync-pill">● Auto-sync actief (Vercel Cloud)</span>`
+        : `<span class="research-sync-pill research-sync-pill--local">● Lokaal (sync actief op Vercel)</span>`;
+
     panelEl.innerHTML = `
       <div class="research-sheet" role="dialog" aria-modal="true" aria-label="Research Click Logger" data-research-ui="true">
         <div class="research-sheet__header">
           <div>
             <div class="research-sheet__eyebrow">In-Person UX Research</div>
             <div class="research-sheet__title">Click Logger (4-uursblokken)</div>
-            <div class="research-sheet__sub">Huidig blok: ${escapeHtml(currentWin.label)}</div>
+            <div class="research-sheet__sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;">
+              <span>${escapeHtml(currentWin.label)}</span>
+              ${syncBadge}
+            </div>
           </div>
           <button type="button" class="research-close-btn" data-research-action="close" aria-label="Sluiten">×</button>
         </div>
 
         <div class="research-sheet__body">
+          ${
+            cloudAvailable !== false
+              ? `
+                <div class="research-source-tabs" role="tablist">
+                  <button
+                    type="button"
+                    class="research-source-tab ${panelSource === 'cloud' ? 'is-active' : ''}"
+                    data-research-action="switch-source"
+                    data-source="cloud"
+                  >
+                    Alle telefoons (Cloud)
+                  </button>
+                  <button
+                    type="button"
+                    class="research-source-tab ${panelSource === 'local' ? 'is-active' : ''}"
+                    data-research-action="switch-source"
+                    data-source="local"
+                  >
+                    Dit apparaat (${events.length})
+                  </button>
+                </div>
+              `
+              : ''
+          }
+
           <div class="research-card">
             <div class="research-row">
               <span class="research-label">Deelnemer ID</span>
@@ -574,7 +813,7 @@
                   class="research-pill-btn ${meta.paused ? 'research-pill-btn--paused' : 'research-pill-btn--ghost'}"
                   data-research-action="toggle-pause"
                 >
-                  ${meta.paused ? '● Gepauzeerd' : '● Actief'}
+                  ${meta.paused ? '● Gepauzeerd' : '● Automatisch'}
                 </button>
               </div>
             </div>
@@ -585,11 +824,18 @@
 
           <div class="research-section-head">
             <span class="research-section-title">Kies 4-uursblokken voor export</span>
-            ${
-              windows.length > 1
-                ? `<button type="button" class="research-link-btn" data-research-action="select-all">Selecteer alles</button>`
-                : ''
-            }
+            <div style="display:flex;gap:10px;">
+              ${
+                panelSource === 'cloud'
+                  ? `<button type="button" class="research-link-btn" data-research-action="refresh-cloud">Ververs</button>`
+                  : ''
+              }
+              ${
+                windows.length > 1
+                  ? `<button type="button" class="research-link-btn" data-research-action="select-all">Selecteer alles</button>`
+                  : ''
+              }
+            </div>
           </div>
 
           <div class="research-blocks">
@@ -612,7 +858,7 @@
 
         <div class="research-sheet__footer">
           <div class="research-footer-summary">
-            Geselecteerd: ${selectedWindowKeys.size} blok${selectedWindowKeys.size === 1 ? '' : 'ken'} · ${selectedEvents.length} events
+            Geselecteerd: ${selectedWindowKeys.size} blok${selectedWindowKeys.size === 1 ? '' : 'ken'} · ${selectedCount} events
           </div>
           <div class="research-footer-actions">
             <button type="button" class="research-pill-btn" data-research-action="download-csv">
@@ -623,7 +869,7 @@
             </button>
           </div>
           <div class="research-hint">
-            Tip: open dit paneel op elk moment met 5× tikken aan de bovenrand, <code>?research=1</code>, of <code>Shift+Alt+R</code>. Klikken hierin worden niet gelogd.
+            Klikken worden automatisch opgeslagen — niets aan te zetten. Trek alle 4-uursblokken naar je codebase met <code>npm run pull-research</code>.
           </div>
         </div>
       </div>
@@ -644,7 +890,7 @@
       panelEl.className = 'research-overlay';
       panelEl.setAttribute('data-research-ui', 'true');
 
-      panelEl.addEventListener('click', (e) => {
+      panelEl.addEventListener('click', async (e) => {
         if (e.target === panelEl) {
           closePanel();
           return;
@@ -655,12 +901,23 @@
 
         if (action === 'close') {
           closePanel();
+        } else if (action === 'switch-source') {
+          panelSource = btn.dataset.source === 'local' ? 'local' : 'cloud';
+          selectedWindowKeys.clear();
+          if (panelSource === 'cloud') {
+            refreshCloudData();
+          } else {
+            renderPanelContent();
+          }
+        } else if (action === 'refresh-cloud') {
+          refreshCloudData();
         } else if (action === 'toggle-pause') {
           meta.paused = !meta.paused;
           saveMeta();
           renderPanelContent();
         } else if (action === 'next-participant') {
-          const input = panelEl.querySelector('#research-pid-input');
+          await flushQueue(false);
+          const input = panelEl ? panelEl.querySelector('#research-pid-input') : null;
           const basePid = input ? input.value.trim() || meta.participantId : meta.participantId;
           meta.participantId = incrementParticipantId(basePid);
           meta.paused = false;
@@ -677,12 +934,35 @@
           }
         } else if (action === 'delete-window') {
           const key = btn.dataset.windowKey;
-          events = events.filter((ev) => ev.window_key !== key);
-          selectedWindowKeys.delete(key);
-          saveEvents();
-          renderPanelContent();
+          if (panelSource === 'cloud' && cloudAvailable) {
+            try {
+              const res = await fetch(`/api/export?window=${encodeURIComponent(key)}`, {
+                method: 'DELETE'
+              });
+              if (res.ok) {
+                selectedWindowKeys.delete(key);
+                events = events.filter((ev) => ev.window_key !== key);
+                uploadQueue = uploadQueue.filter((ev) => ev.window_key !== key);
+                saveEvents();
+                saveQueue();
+                await refreshCloudData();
+                if (global.AppUI && global.AppUI.showToast) {
+                  global.AppUI.showToast(`4-uursblok ${key} gewist`);
+                }
+              }
+            } catch (_) {
+              /* ignore */
+            }
+          } else {
+            events = events.filter((ev) => ev.window_key !== key);
+            uploadQueue = uploadQueue.filter((ev) => ev.window_key !== key);
+            selectedWindowKeys.delete(key);
+            saveEvents();
+            saveQueue();
+            renderPanelContent();
+          }
         } else if (action === 'select-all') {
-          getGroupedWindows().forEach((w) => selectedWindowKeys.add(w.key));
+          getActiveWindows().forEach((w) => selectedWindowKeys.add(w.key));
           renderPanelContent();
         } else if (action === 'download-csv') {
           downloadSelectedCsv();
@@ -712,17 +992,20 @@
       document.body.appendChild(panelEl);
     }
 
-    renderPanelContent();
+    if (panelSource === 'cloud' && cloudAvailable !== false) {
+      refreshCloudData();
+    } else {
+      panelSource = 'local';
+      renderPanelContent();
+    }
   }
 
   function init() {
     try {
       loadStore();
 
-      /* Passive capture click listener — cannot interfere with any button or animation */
       document.addEventListener('click', handleDocumentClick, { capture: true, passive: true });
 
-      /* Desktop keyboard shortcut: Shift + Alt + R */
       document.addEventListener('keydown', (e) => {
         if (e.shiftKey && e.altKey && (e.key === 'R' || e.key === 'r')) {
           e.preventDefault();
@@ -731,7 +1014,15 @@
         }
       });
 
-      /* Check if URL opened directly in Researcher Panel mode (?research=1) */
+      /* Periodic + tab-close automatic cloud flush */
+      setInterval(() => flushQueue(false), FLUSH_INTERVAL_MS);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          flushQueue(true);
+        }
+      });
+      global.addEventListener('pagehide', () => flushQueue(true));
+
       let openedViaParam = false;
       try {
         const params = new URLSearchParams(global.location.search);
@@ -740,7 +1031,6 @@
         /* ignore */
       }
 
-      /* Subscribe to screen transitions (skip initial screen_view when opening ?research=1) */
       if (global.AppState && typeof global.AppState.subscribe === 'function') {
         global.AppState.subscribe(handleStateChange);
         const initialState = global.AppState.getState();
@@ -763,8 +1053,9 @@
   global.ResearchTracker = {
     open: openPanel,
     close: closePanel,
+    flush: () => flushQueue(false),
     getEvents: () => events.slice(),
-    getWindows: getGroupedWindows,
+    getWindows: getLocalGroupedWindows,
     getCurrentWindow: () => getFourHourWindow(new Date())
   };
 
