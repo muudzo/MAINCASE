@@ -63,32 +63,7 @@ a {
   overflow: hidden;
 }
 
-@media (max-width: 440px) {
-  .device-stage {
-    padding: 0;
-    background: var(--color-surface);
-  }
-
-  .app-shell {
-    max-width: 100%;
-    height: 100dvh;
-    min-height: 100dvh;
-    max-height: none;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  /* Hide simulated iOS status bar on real mobile devices to avoid double clocks */
-  .status-bar {
-    display: none;
-  }
-
-  .app-main {
-    padding-top: max(6px, env(safe-area-inset-top));
-  }
-}
-
-/* Top Status Bar */
+/* Top Status Bar (desktop phone frame only — hidden on real mobile viewports) */
 .status-bar {
   flex: 0 0 var(--status-bar-height);
   height: var(--status-bar-height);
@@ -153,6 +128,31 @@ a {
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
+}
+
+/* Mobile & Touch Devices: Full-bleed viewport, hide simulated status bar to prevent duplicate clock/battery */
+@media (max-width: 540px), (hover: none) and (pointer: coarse) {
+  .device-stage {
+    padding: 0;
+    background: var(--color-surface);
+  }
+
+  .app-shell {
+    max-width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .status-bar {
+    display: none;
+  }
+
+  .app-main {
+    padding-top: max(6px, env(safe-area-inset-top));
+  }
 }
 
 .screen {
