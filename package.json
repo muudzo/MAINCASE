@@ -1,0 +1,13 @@
+{
+  "name": "maincase",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pull-research": "node scripts/pull-research.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.3.1",
+    "@vercel/functions": "^3.9.0"
+  }
+}
