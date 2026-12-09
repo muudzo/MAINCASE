@@ -447,6 +447,9 @@
       if (activeId) {
         drawerContent.innerHTML = renderDrawerCardHtml(recipe, activeId, storeKey);
         drawer.classList.add('is-open');
+        window.setTimeout(() => {
+          drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 180);
       } else {
         drawer.classList.remove('is-open');
       }
