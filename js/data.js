@@ -187,7 +187,7 @@
       aisle: 'overig',
       listName: 'Ui',
       culinaryName: 'Gele ui',
-      culinaryImage: 'assets/images/prod-ah-uien.webp',
+      culinaryImage: 'assets/images/ingredients/ing-ui.webp',
       listQty: '1 stuk',
       ah: {
         name: 'AH Gele uien',
@@ -236,6 +236,168 @@
         size: '38 ml',
         image: 'assets/images/prod-vanille-aroma.webp'
       }
+    },
+    havermout: {
+      id: 'havermout',
+      aisle: 'overig',
+      listName: 'Fijne havermout',
+      culinaryName: 'Fijne havermout',
+      culinaryImage: 'assets/images/ingredients/ing-havermout.webp',
+      listQty: '30 g',
+      ah: {
+        name: 'AH Havermout fijn',
+        size: '500 g',
+        image: 'assets/images/ingredients/ing-havermout.webp'
+      },
+      jumbo: {
+        name: 'Jumbo Havermout Fijn',
+        size: '500 g',
+        image: 'assets/images/ingredients/ing-havermout.webp'
+      }
+    },
+    yoghurt: {
+      id: 'yoghurt',
+      aisle: 'zuivel',
+      listName: 'Magere yoghurt',
+      culinaryName: 'Magere yoghurt',
+      culinaryImage: 'assets/images/ingredients/ing-yoghurt.webp',
+      listQty: '150 ml',
+      ah: {
+        name: 'AH Magere yoghurt',
+        size: '1 L',
+        image: 'assets/images/ingredients/ing-yoghurt.webp'
+      },
+      jumbo: {
+        name: 'Jumbo Magere Yoghurt',
+        size: '1 L',
+        image: 'assets/images/ingredients/ing-yoghurt.webp'
+      }
+    },
+    aardappel: {
+      id: 'aardappel',
+      aisle: 'groenten',
+      listName: 'Kruimige aardappelen',
+      culinaryName: 'Aardappelen',
+      culinaryImage: 'assets/images/ingredients/ing-aardappel.webp',
+      listQty: '200 g',
+      ah: {
+        name: 'AH Kruimige aardappelen',
+        size: '1 kg',
+        image: 'assets/images/ingredients/ing-aardappel.webp'
+      },
+      jumbo: {
+        name: 'Jumbo Kruimige Aardappelen',
+        size: '1 kg',
+        image: 'assets/images/ingredients/ing-aardappel.webp'
+      }
+    },
+    ei: {
+      id: 'ei',
+      aisle: 'zuivel',
+      listName: 'Eieren',
+      culinaryName: 'Eieren',
+      culinaryImage: 'assets/images/ingredients/ing-ei.webp',
+      listQty: '2 stuks',
+      ah: {
+        name: 'AH Vrije uitloop eieren M',
+        size: '6 stuks',
+        image: 'assets/images/ingredients/ing-ei.webp'
+      },
+      jumbo: {
+        name: 'Jumbo Vrije Uitloop Eieren M',
+        size: '6 stuks',
+        image: 'assets/images/ingredients/ing-ei.webp'
+      }
+    },
+    komkommer: {
+      id: 'komkommer',
+      aisle: 'groenten',
+      listName: 'Komkommer',
+      culinaryName: 'Komkommer',
+      culinaryImage: 'assets/images/ingredients/ing-komkommer.webp',
+      listQty: '80 g',
+      ah: {
+        name: 'AH Komkommer',
+        size: '1 stuk',
+        image: 'assets/images/ingredients/ing-komkommer.webp'
+      },
+      jumbo: {
+        name: 'Jumbo Komkommer',
+        size: '1 stuk',
+        image: 'assets/images/ingredients/ing-komkommer.webp'
+      }
+    },
+    kipfilet: {
+      id: 'kipfilet',
+      aisle: 'overig',
+      listName: 'Kipfilet',
+      culinaryName: 'Kipfilet',
+      culinaryImage: 'assets/images/ingredients/ing-kipfilet.webp',
+      listQty: '150 g',
+      ah: {
+        name: 'AH Kipfilet',
+        size: '300 g',
+        image: 'assets/images/ingredients/ing-kipfilet.webp'
+      },
+      jumbo: {
+        name: 'Jumbo Kipfilet',
+        size: '300 g',
+        image: 'assets/images/ingredients/ing-kipfilet.webp'
+      }
+    },
+    rijst: {
+      id: 'rijst',
+      aisle: 'overig',
+      listName: 'Zilvervliesrijst',
+      culinaryName: 'Zilvervliesrijst',
+      culinaryImage: 'assets/images/ingredients/ing-rijst.webp',
+      listQty: '75 g',
+      ah: {
+        name: 'AH Zilvervliesrijst',
+        size: '400 g',
+        image: 'assets/images/ingredients/ing-rijst.webp'
+      },
+      jumbo: {
+        name: 'Jumbo Zilvervliesrijst',
+        size: '400 g',
+        image: 'assets/images/ingredients/ing-rijst.webp'
+      }
+    },
+    broccoli: {
+      id: 'broccoli',
+      aisle: 'groenten',
+      listName: 'Broccoli',
+      culinaryName: 'Broccoli',
+      culinaryImage: 'assets/images/ingredients/ing-broccoli.webp',
+      listQty: '120 g',
+      ah: {
+        name: 'AH Broccoli',
+        size: '500 g',
+        image: 'assets/images/ingredients/ing-broccoli.webp'
+      },
+      jumbo: {
+        name: 'Jumbo Broccoli',
+        size: '500 g',
+        image: 'assets/images/ingredients/ing-broccoli.webp'
+      }
+    },
+    wortel: {
+      id: 'wortel',
+      aisle: 'groenten',
+      listName: 'Wortel',
+      culinaryName: 'Wortel',
+      culinaryImage: 'assets/images/ingredients/ing-wortel.webp',
+      listQty: '100 g',
+      ah: {
+        name: 'AH Waspeen',
+        size: '500 g',
+        image: 'assets/images/ingredients/ing-wortel.webp'
+      },
+      jumbo: {
+        name: 'Jumbo Waspeen',
+        size: '500 g',
+        image: 'assets/images/ingredients/ing-wortel.webp'
+      }
     }
   };
 
@@ -280,11 +442,11 @@
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
-        { productId: 'kwark', amount: '150 g' },
-        { productId: 'melk', amount: '150 ml' }
+        { productId: 'yoghurt', amount: '150 ml' },
+        { productId: 'melk', amount: '50 ml' }
       ],
       steps: [
-        'Doe de magere kwark samen met de halfvolle melk in een maatbeker.',
+        'Schenk 150 ml magere yoghurt samen met 50 ml magere melk in een maatbeker.',
         'Roer of schud krachtig tot een volledig gladde drinkyoghurt zonder klontjes.',
         'Schenk in een glas en drink in kleine, rustige slokjes.'
       ]
@@ -303,13 +465,14 @@
       containThumb: true,
       mediaBg: 'light',
       ingredients: [
+        { productId: 'havermout', amount: '30 g' },
         { productId: 'melk', amount: '250 ml' },
         { productId: 'vanille', amount: '1/2 tl' }
       ],
       steps: [
-        'Verwarm 250 ml halfvolle melk zachtjes in een steelpan.',
-        'Kook fijne havermout 5 minuten zachtjes mee tot alles heel zacht is.',
-        'Pureer met een staafmixer tot helemaal glad en roer de vanille aroma erdoor.',
+        'Verwarm 250 ml magere melk zachtjes in een steelpan.',
+        'Roer 30 g fijne havermout erdoor en kook 5 minuten zachtjes tot alles heel zacht is.',
+        'Pureer met een staafmixer tot helemaal glad en roer 1/2 tl vanillearoma erdoor.',
         'Laat iets afkoelen tot lauwwarm voor je het eet.'
       ]
     },
@@ -441,22 +604,24 @@
       phaseId: 'fase-2',
       moment: 'avondeten',
       recommended: true,
-      title: 'Zachte pompoenpuree',
-      description: 'Geprakte pompoen met een scheutje melk en bouillon.',
-      prepTime: '25 min',
-      prepMinutes: 25,
+      title: 'Aardappelpuree met roerei',
+      description: 'Zachte aardappelpuree met luchtig roerei en komkommer.',
+      prepTime: '20 min',
+      prepMinutes: 20,
       image: 'assets/images/phase-2-zacht.webp',
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
-        { productId: 'pompoen', amount: '400 g' },
-        { productId: 'melk', amount: '75 ml' },
-        { productId: 'bouillon', amount: '1 blokje' }
+        { productId: 'aardappel', amount: '200 g' },
+        { productId: 'ei', amount: '2 stuks' },
+        { productId: 'komkommer', amount: '80 g' },
+        { productId: 'melk', amount: '50 ml' }
       ],
       steps: [
-        'Kook de pompoenblokjes 18 minuten gaar in water met een bouillonblokje.',
-        'Giet af en prak fijn met 75 ml warme halfvolle melk.',
-        'Zorg dat alles smeuïg en makkelijk te kauwen is.'
+        'Schil 200 g kruimige aardappelen, kook ze in 15 minuten gaar en giet af.',
+        'Stamp de aardappelen fijn met 50 ml warme magere melk tot een smeuïge puree.',
+        'Klop 2 eieren los en bak op laag vuur al roerend tot een zacht, luchtig roerei.',
+        'Serveer met 80 g heel dun gesneden komkommer (zonder schil) en eet rustig.'
       ]
     },
     {
@@ -530,22 +695,24 @@
       phaseId: 'fase-3',
       moment: 'avondeten',
       recommended: true,
-      title: 'Geroosterde pompoenschotel',
-      description: 'Gewone, voedzame avondmaaltijd met pompoen en ui.',
+      title: 'Kipfilet met rijst & groenten',
+      description: 'Gegrilde kipfilet met zilvervliesrijst, broccoli en wortel.',
       prepTime: '25 min',
       prepMinutes: 25,
       image: 'assets/images/phase-3-vast.webp',
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
-        { productId: 'pompoen', amount: '400 g' },
-        { productId: 'ui', amount: '1 stuk' },
-        { productId: 'tomaten', amount: '250 g' }
+        { productId: 'kipfilet', amount: '150 g' },
+        { productId: 'rijst', amount: '75 g' },
+        { productId: 'broccoli', amount: '120 g' },
+        { productId: 'wortel', amount: '100 g' }
       ],
       steps: [
-        'Verwarm de oven voor op 200 °C.',
-        'Meng de pompoenstukjes, partjes ui en tomaten in een ovenschaal.',
-        'Rooster 22 minuten tot de groenten gaar en licht gekaramelliseerd zijn.'
+        'Kook 75 g zilvervliesrijst volgens de verpakking gaar.',
+        'Snijd 120 g broccoli in roosjes en 100 g wortel in plakjes; stoom of kook ze in 8 minuten beetgaar.',
+        'Gril of bak 150 g gekruide kipfilet goudbruin en gaar, en snijd in reepjes.',
+        'Verdeel kipfilet, rijst en groenten over het bord en eet rustig.'
       ]
     },
     {
