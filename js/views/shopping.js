@@ -327,7 +327,11 @@
         const st = global.AppState.getState();
         const firstMeal = st.shoppingMealIds[0] || st.selectedRecipeId;
         global.AppState.setState({ checkedProductIds: [] });
-        global.AppState.navigate('cooking', { activeCookingRecipeId: firstMeal });
+        global.AppState.navigate('cooking', {
+          activeCookingRecipeId: firstMeal,
+          cookingMode: 'list',
+          cookingStepIndex: 0
+        });
         if (global.AppUI && global.AppUI.showToast) {
           global.AppUI.showToast('Alle boodschappen zijn binnen! Tijd om te koken.');
         }

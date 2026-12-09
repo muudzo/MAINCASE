@@ -39,6 +39,12 @@
     (global.AppData.RECIPES || []).forEach((r) => {
       if (r.image) priorityUrls.add(r.image);
       if (r.bowlImage) priorityUrls.add(r.bowlImage);
+      (r.cookSteps || []).forEach((cs) => {
+        if (cs.image) secondaryUrls.add(cs.image);
+      });
+      if (r.cookDone && r.cookDone.image) {
+        secondaryUrls.add(r.cookDone.image);
+      }
     });
 
     Object.values(global.AppData.PRODUCTS || {}).forEach((p) => {
@@ -194,7 +200,7 @@
       } else if (targetTab === 'shopping') {
         global.AppState.navigate('shopping');
       } else if (targetTab === 'cooking') {
-        global.AppState.navigate('cooking');
+        global.AppState.navigate('cooking', { cookingMode: 'list' });
       }
     });
   }

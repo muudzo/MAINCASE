@@ -999,7 +999,11 @@
         }
       } else if (action === 'open-cooking') {
         const recipeId = target.dataset.recipeId;
-        global.AppState.navigate('cooking', { activeCookingRecipeId: recipeId });
+        global.AppState.navigate('cooking', {
+          activeCookingRecipeId: recipeId,
+          cookingMode: 'steps',
+          cookingStepIndex: 0
+        });
       }
     });
   }

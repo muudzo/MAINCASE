@@ -265,7 +265,35 @@
         'Schenk 50 ml magere melk erbij en roer met een garde tot een gladde, vloeibare massa.',
         'Voeg 2 druppels vanillearoma zonder suiker toe en meng nogmaals goed door.',
         'Controleer of de kwark makkelijk van een lepel afloopt; voeg zo nodig een scheutje extra melk toe.'
-      ]
+      ],
+      cookSteps: [
+        {
+          title: 'Doe de kwark in een kom',
+          text: 'Doe 100 gram magere kwark in een kom.',
+          image: 'assets/images/steps/vanille-step-1.webp?v=3'
+        },
+        {
+          title: 'Voeg de melk toe',
+          text: 'Voeg 50 ml magere melk toe aan de kwark.',
+          image: 'assets/images/steps/vanille-step-2.webp?v=3'
+        },
+        {
+          title: 'Voeg het vanille toe',
+          text: 'Voeg 2 tot 3 druppels vanille aroma of Vanille bourbon toe.',
+          image: 'assets/images/steps/vanille-step-3.webp?v=3'
+        },
+        {
+          title: 'Roer alles goed door',
+          text: 'Roer totdat de kwark vloeibaar en glad is, zonder klontjes.',
+          image: 'assets/images/steps/vanille-step-4.webp?v=3'
+        }
+      ],
+      cookDone: {
+        title: 'Klaar om te eten!',
+        text: 'Je vloeibare vanillekwark is glad, romig en klaar om rustig te eten.',
+        image: 'assets/images/steps/vanille-step-done.webp?v=3',
+        rotateImage: false
+      }
     },
     {
       id: 'drinkyoghurt',
