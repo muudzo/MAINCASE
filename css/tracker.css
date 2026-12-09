@@ -1,0 +1,364 @@
+/* ==========================================================================
+   RESEARCH CLICK TRACKER — HIDDEN RESEARCHER PANEL (Scoped, zero app bleed)
+   Only injected into the DOM when the researcher opens the panel.
+   ========================================================================== */
+
+.research-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 32, 50, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  font-family: var(--font-body, 'Roboto', -apple-system, sans-serif);
+}
+
+@media (min-width: 540px) {
+  .research-overlay {
+    align-items: center;
+  }
+}
+
+.research-sheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: min(88dvh, 720px);
+  background: #ffffff;
+  color: #00476c;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 32, 50, 0.34);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(0, 71, 108, 0.14);
+}
+
+.research-sheet__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  background: #f4f9fc;
+  border-bottom: 1px solid #dbe9f1;
+}
+
+.research-sheet__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #016599;
+  margin-bottom: 2px;
+}
+
+.research-sheet__title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #00476c;
+  line-height: 1.2;
+}
+
+.research-sheet__sub {
+  font-size: 12px;
+  color: #4b7085;
+  margin-top: 3px;
+}
+
+.research-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #c5dbe7;
+  background: #ffffff;
+  color: #00476c;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.research-close-btn:hover {
+  background: #e9f3f8;
+}
+
+.research-sheet__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.research-card {
+  background: #f8fbfd;
+  border: 1px solid #dbe9f1;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.research-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.research-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #00476c;
+}
+
+.research-pid-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.research-pid-input {
+  width: 82px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid #00476c;
+  background: #ffffff;
+  color: #00476c;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.research-pill-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #00476c;
+  background: #00476c;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.research-pill-btn:hover {
+  background: #003958;
+}
+
+.research-pill-btn--ghost {
+  background: #ffffff;
+  color: #00476c;
+  border-color: #b7d2e0;
+}
+
+.research-pill-btn--ghost:hover {
+  background: #eef6fa;
+}
+
+.research-pill-btn--paused {
+  background: #fff4e5;
+  color: #8a4b00;
+  border-color: #e6b87d;
+}
+
+.research-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.research-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #00476c;
+}
+
+.research-link-btn {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #016599;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.research-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.research-block {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #dbe9f1;
+  background: #ffffff;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.research-block.is-selected {
+  border-color: #00476c;
+  background: #f2f8fb;
+}
+
+.research-block__left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.research-block__check {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #00476c;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.research-block__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.research-block__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #00476c;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.research-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #dbe9f1;
+  color: #00476c;
+}
+
+.research-block__meta {
+  font-size: 11.5px;
+  color: #4b7085;
+  line-height: 1.35;
+}
+
+.research-block__del {
+  background: none;
+  border: 1px solid #e4c6c6;
+  color: #a32c2c;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.research-block__del:hover {
+  background: #fdf0f0;
+}
+
+.research-empty {
+  text-align: center;
+  padding: 18px 12px;
+  font-size: 12.5px;
+  color: #5b7b8c;
+  background: #f8fbfd;
+  border: 1px dashed #c8dce7;
+  border-radius: 12px;
+}
+
+.research-recent {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.research-recent__item {
+  font-size: 11.5px;
+  color: #2f556a;
+  background: #f8fbfd;
+  border: 1px solid #e3eef4;
+  border-radius: 8px;
+  padding: 6px 9px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.research-recent__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.research-recent__time {
+  color: #6a8899;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.research-sheet__footer {
+  padding: 12px 18px 16px;
+  border-top: 1px solid #dbe9f1;
+  background: #f4f9fc;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.research-footer-summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: #00476c;
+  text-align: center;
+}
+
+.research-footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.research-footer-actions .research-pill-btn {
+  flex: 1;
+  height: 40px;
+  font-size: 13.5px;
+}
+
+.research-hint {
+  font-size: 11px;
+  color: #5c7c8e;
+  text-align: center;
+  line-height: 1.35;
+}
