@@ -357,7 +357,7 @@
                 alt="${recipe.title}"
               />
             </span>
-            <img class="plate-medallion__mat" src="assets/images/woven-mat-ring.png" alt="" aria-hidden="true" />
+            <img class="plate-medallion__mat" src="assets/images/woven-mat-ring.webp" alt="" aria-hidden="true" />
           </button>
 
           <div class="orbit-layer" id="orbit-layer" aria-hidden="${!isExploded}">
