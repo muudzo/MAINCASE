@@ -44,7 +44,9 @@
             .map((r) => r.id);
 
     const activeId =
-      state.activeCookingRecipeId && global.AppData.getRecipeById(state.activeCookingRecipeId)
+      state.activeCookingRecipeId &&
+      availableIds.includes(state.activeCookingRecipeId) &&
+      global.AppData.getRecipeById(state.activeCookingRecipeId)
         ? state.activeCookingRecipeId
         : availableIds[0] || state.selectedRecipeId;
 

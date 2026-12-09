@@ -8,7 +8,7 @@
       id: 'fase-1',
       code: 'Fase 1',
       name: 'Vloeibare voeding',
-      bannerLabel: 'Fase 1- Vloeibare voeding',
+      bannerLabel: 'Fase 1 – Vloeibare voeding',
       shortLabel: 'Fase 1',
       description: 'Zonder kauwen',
       image: 'assets/images/phase-1-vloeibaar.webp',
@@ -19,7 +19,7 @@
       id: 'fase-2',
       code: 'Fase 2',
       name: 'Zachte voeding',
-      bannerLabel: 'Fase 2- Zachte voeding',
+      bannerLabel: 'Fase 2 – Zachte voeding',
       shortLabel: 'Fase 2',
       description: 'Makkelijk te prakken en kauwen',
       image: 'assets/images/phase-2-zacht.webp',
@@ -30,7 +30,7 @@
       id: 'fase-3',
       code: 'Fase 3',
       name: 'Vaste voeding',
-      bannerLabel: 'Fase 3- Vaste voeding',
+      bannerLabel: 'Fase 3 – Vaste voeding',
       shortLabel: 'Fase 3',
       description: 'Gewone maaltijden',
       image: 'assets/images/phase-3-vast.webp',
@@ -362,7 +362,7 @@
         'Doe de flespompoen stukjes en gesnipperde ui in een pan met 450 ml water.',
         'Voeg het groentebouillonblokje toe en kook 18 minuten tot de pompoen helemaal zacht is.',
         'Pureer met een staafmixer tot een fluweelzachte soep.',
-        'Roer 100 ml halfvolle melk door de soep en verwarm nog 2 minuten zachtjes.'
+        'Roer 100 ml magere melk door de soep en verwarm nog 2 minuten zachtjes.'
       ]
     },
 

@@ -776,12 +776,17 @@
 }
 
 .shopping-meal-card__thumb {
+  position: relative;
+  display: block;
   flex: 0 0 98px;
   width: 98px;
   height: 98px;
+  padding: 0;
+  border: none;
   border-radius: var(--radius-tile);
   overflow: hidden;
   background: #f3f6f8;
+  cursor: pointer;
 }
 
 .shopping-meal-card__img {
@@ -1100,9 +1105,11 @@
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding: 0 28px 4px 0;
   margin-bottom: 18px;
   scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 86%, transparent 100%);
 }
 
 .cooking-tabs::-webkit-scrollbar {
