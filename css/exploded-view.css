@@ -431,6 +431,7 @@
   height: calc(56px * var(--s, 1));
   object-fit: contain;
   mix-blend-mode: multiply;
+  filter: brightness(1.03) contrast(1.06);
 }
 
 .organic-item__text {
