@@ -11,7 +11,7 @@
       bannerLabel: 'Fase 1- Vloeibare voeding',
       shortLabel: 'Fase 1',
       description: 'Zonder kauwen',
-      image: 'assets/images/phase-1-vloeibaar.png',
+      image: 'assets/images/phase-1-vloeibaar.webp',
       safetyTip:
         'Fase 1 tip: Pureer of zeef altijd tot een volledig gladde, vloeibare structuur zonder stukjes of pitjes.'
     },
@@ -22,7 +22,7 @@
       bannerLabel: 'Fase 2- Zachte voeding',
       shortLabel: 'Fase 2',
       description: 'Makkelijk te prakken en kauwen',
-      image: 'assets/images/phase-2-zacht.png',
+      image: 'assets/images/phase-2-zacht.webp',
       safetyTip:
         'Fase 2 tip: Zorg dat alle ingrediënten zacht gekookt zijn en makkelijk met een vork geprakt kunnen worden.'
     },
@@ -33,7 +33,7 @@
       bannerLabel: 'Fase 3- Vaste voeding',
       shortLabel: 'Fase 3',
       description: 'Gewone maaltijden',
-      image: 'assets/images/phase-3-vast.png',
+      image: 'assets/images/phase-3-vast.webp',
       safetyTip:
         'Fase 3 tip: Eet rustig, kauw elke hap goed en stop op tijd zodra je voldoende hebt gehad.'
     }
@@ -95,17 +95,17 @@
       aisle: 'groenten',
       listName: 'Pompoen',
       culinaryName: 'Flespompoen',
-      culinaryImage: 'assets/images/ingredients/ing-pompoen.png',
+      culinaryImage: 'assets/images/ingredients/ing-pompoen.webp',
       listQty: '300 g',
       ah: {
         name: 'AH Flespompoen stukjes',
         size: '400 g',
-        image: 'assets/images/prod-ah-pompoen.png'
+        image: 'assets/images/prod-ah-pompoen.webp'
       },
       jumbo: {
         name: 'Jumbo Blokjes Pompoen',
         size: '400 g',
-        image: 'assets/images/prod-jumbo-pompoen.png'
+        image: 'assets/images/prod-jumbo-pompoen.webp'
       }
     },
     tomaten: {
@@ -113,17 +113,17 @@
       aisle: 'groenten',
       listName: 'Tomatenpassata',
       culinaryName: 'Tomatenpassata',
-      culinaryImage: 'assets/images/ingredients/ing-passata.png',
+      culinaryImage: 'assets/images/ingredients/ing-passata.webp',
       listQty: '400 ml',
       ah: {
         name: 'AH Tomaten',
         size: '500 g',
-        image: 'assets/images/prod-ah-tomaten.png'
+        image: 'assets/images/prod-ah-tomaten.webp'
       },
       jumbo: {
         name: 'Jumbo Tros Tomaten',
         size: '450 g',
-        image: 'assets/images/prod-jumbo-tomaten.png'
+        image: 'assets/images/prod-jumbo-tomaten.webp'
       }
     },
     kwark: {
@@ -131,18 +131,18 @@
       aisle: 'zuivel',
       listName: 'Magere naturelkwark',
       culinaryName: 'Magere naturelkwark',
-      culinaryImage: 'assets/images/ingredients/ing-kwark.png',
+      culinaryImage: 'assets/images/ingredients/ing-kwark.webp',
       listQty: '100 g',
       ah: {
         name: 'De Zaanse Hoeve Magere kwark',
         size: '1 kg',
-        image: 'assets/images/prod-ah-kwark.png',
-        explodeImage: 'assets/images/prod-ah-kwark-exp.png'
+        image: 'assets/images/prod-ah-kwark.webp',
+        explodeImage: 'assets/images/prod-ah-kwark-exp.webp'
       },
       jumbo: {
         name: 'Jumbo Milde Kwark Mager',
         size: '500 g',
-        image: 'assets/images/prod-jumbo-kwark.png'
+        image: 'assets/images/prod-jumbo-kwark.webp'
       }
     },
     karnemelk: {
@@ -150,17 +150,17 @@
       aisle: 'zuivel',
       listName: 'Karnemelk',
       culinaryName: 'Naturel karnemelk',
-      culinaryImage: 'assets/images/ingredients/ing-melk.png',
+      culinaryImage: 'assets/images/ingredients/ing-melk.webp',
       listQty: '250 ml',
       ah: {
         name: 'AH Karnemelk',
         size: '0,5 L',
-        image: 'assets/images/prod-ah-karnemelk.png'
+        image: 'assets/images/prod-ah-karnemelk.webp'
       },
       jumbo: {
         name: 'Jumbo Verse Karnemelk',
         size: '1 L',
-        image: 'assets/images/prod-jumbo-karnemelk.png'
+        image: 'assets/images/prod-jumbo-karnemelk.webp'
       }
     },
     melk: {
@@ -168,18 +168,18 @@
       aisle: 'zuivel',
       listName: 'Magere melk',
       culinaryName: 'Magere melk',
-      culinaryImage: 'assets/images/ingredients/ing-melk.png',
+      culinaryImage: 'assets/images/ingredients/ing-melk.webp',
       listQty: '50 ml',
       ah: {
         name: 'Campina Halfvolle melk',
         size: '1,5 L',
-        image: 'assets/images/prod-ah-melk.png',
-        explodeImage: 'assets/images/prod-ah-melk-exp.png'
+        image: 'assets/images/prod-ah-melk.webp',
+        explodeImage: 'assets/images/prod-ah-melk-exp.webp'
       },
       jumbo: {
         name: 'Jumbo Verse Halfvolle Melk',
         size: '1 L',
-        image: 'assets/images/prod-jumbo-melk.png'
+        image: 'assets/images/prod-jumbo-melk.webp'
       }
     },
     ui: {
@@ -187,17 +187,17 @@
       aisle: 'overig',
       listName: 'Ui',
       culinaryName: 'Gele ui',
-      culinaryImage: 'assets/images/prod-ah-uien.png',
+      culinaryImage: 'assets/images/prod-ah-uien.webp',
       listQty: '1 stuk',
       ah: {
         name: 'AH Gele uien',
         size: '3 stuks',
-        image: 'assets/images/prod-ah-uien.png'
+        image: 'assets/images/prod-ah-uien.webp'
       },
       jumbo: {
         name: 'Jumbo Gele Uien Extra Groot',
         size: '3 stuks',
-        image: 'assets/images/prod-jumbo-uien.png'
+        image: 'assets/images/prod-jumbo-uien.webp'
       }
     },
     bouillon: {
@@ -205,17 +205,17 @@
       aisle: 'overig',
       listName: 'Groentebouillon',
       culinaryName: 'Groentebouillon',
-      culinaryImage: 'assets/images/ingredients/ing-bouillon.png',
+      culinaryImage: 'assets/images/ingredients/ing-bouillon.webp',
       listQty: '500 ml',
       ah: {
         name: 'AH Bouillon groente',
         size: '120 g',
-        image: 'assets/images/prod-ah-bouillon.png'
+        image: 'assets/images/prod-ah-bouillon.webp'
       },
       jumbo: {
         name: 'Maggi Groente Bouillon Minder Zout Meer Kruiden',
         size: '120 g',
-        image: 'assets/images/prod-jumbo-bouillon.png'
+        image: 'assets/images/prod-jumbo-bouillon.webp'
       }
     },
     vanille: {
@@ -223,18 +223,18 @@
       aisle: 'overig',
       listName: 'Vanillearoma zonder suiker',
       culinaryName: 'Vanillearoma zonder suiker',
-      culinaryImage: 'assets/images/ingredients/ing-vanille.png',
+      culinaryImage: 'assets/images/ingredients/ing-vanille.webp',
       listQty: '2 druppels',
       ah: {
         name: 'Dr. Oetker Vanille Aroma',
         size: '38 ml',
-        image: 'assets/images/prod-vanille-aroma.png',
-        explodeImage: 'assets/images/prod-vanille-aroma.png'
+        image: 'assets/images/prod-vanille-aroma.webp',
+        explodeImage: 'assets/images/prod-vanille-aroma.webp'
       },
       jumbo: {
         name: 'Dr. Oetker Vanille Aroma',
         size: '38 ml',
-        image: 'assets/images/prod-vanille-aroma.png'
+        image: 'assets/images/prod-vanille-aroma.webp'
       }
     }
   };
@@ -251,8 +251,8 @@
       description: 'Gladde kwark met melk en vanille.',
       prepTime: '5 min',
       prepMinutes: 5,
-      image: 'assets/images/meal-vanillekwark.png',
-      bowlImage: 'assets/images/meal-vanillekwark-bowl.png',
+      image: 'assets/images/meal-vanillekwark.webp',
+      bowlImage: 'assets/images/meal-vanillekwark-bowl.webp',
       rotateImage: true,
       mediaBg: 'default',
       ingredients: [
@@ -276,7 +276,7 @@
       description: 'Zachte, licht verdunde yoghurt voor een rustige start.',
       prepTime: '2 min',
       prepMinutes: 2,
-      image: 'assets/images/meal-drinkyoghurt.png',
+      image: 'assets/images/meal-drinkyoghurt.webp',
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
@@ -298,7 +298,7 @@
       description: 'Zachte, fijngepureerde pap met een vleugje vanille.',
       prepTime: '10 min',
       prepMinutes: 10,
-      image: 'assets/images/meal-havermoutpap.png',
+      image: 'assets/images/meal-havermoutpap.webp',
       rotateImage: false,
       containThumb: true,
       mediaBg: 'light',
@@ -324,7 +324,7 @@
       description: 'Een zachte, gladde tomatensoep zonder stukjes.',
       prepTime: '20 min',
       prepMinutes: 20,
-      image: 'assets/images/meal-tomatensoep.png',
+      image: 'assets/images/meal-tomatensoep.webp',
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
@@ -349,7 +349,7 @@
       description: 'Een zachte, gladde soep met pompoen en melk.',
       prepTime: '25 min',
       prepMinutes: 25,
-      image: 'assets/images/meal-pompoensoep.png',
+      image: 'assets/images/meal-pompoensoep.webp',
       rotateImage: false,
       mediaBg: 'warm',
       ingredients: [
@@ -376,7 +376,7 @@
       description: 'Een fris glas naturel karnemelk.',
       prepTime: '1 min',
       prepMinutes: 1,
-      image: 'assets/images/meal-karnemelk.png',
+      image: 'assets/images/meal-karnemelk.webp',
       rotateImage: false,
       mediaBg: 'default',
       ingredients: [
@@ -399,8 +399,8 @@
       description: 'Romige magere kwark met vanille aroma.',
       prepTime: '5 min',
       prepMinutes: 5,
-      image: 'assets/images/meal-vanillekwark.png',
-      bowlImage: 'assets/images/meal-vanillekwark-bowl.png',
+      image: 'assets/images/meal-vanillekwark.webp',
+      bowlImage: 'assets/images/meal-vanillekwark-bowl.webp',
       rotateImage: true,
       mediaBg: 'default',
       ingredients: [
@@ -422,7 +422,7 @@
       description: 'Licht gebonden tomatensoep met zachte groenten.',
       prepTime: '20 min',
       prepMinutes: 20,
-      image: 'assets/images/meal-tomatensoep.png',
+      image: 'assets/images/meal-tomatensoep.webp',
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
@@ -445,7 +445,7 @@
       description: 'Geprakte pompoen met een scheutje melk en bouillon.',
       prepTime: '25 min',
       prepMinutes: 25,
-      image: 'assets/images/phase-2-zacht.png',
+      image: 'assets/images/phase-2-zacht.webp',
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
@@ -468,7 +468,7 @@
       description: 'Een fris eiwitrijk tussendoortje.',
       prepTime: '1 min',
       prepMinutes: 1,
-      image: 'assets/images/meal-karnemelk.png',
+      image: 'assets/images/meal-karnemelk.webp',
       rotateImage: false,
       mediaBg: 'default',
       ingredients: [
@@ -489,8 +489,8 @@
       description: 'Stevige magere kwark met vanille voor een vol ontbijt.',
       prepTime: '5 min',
       prepMinutes: 5,
-      image: 'assets/images/meal-vanillekwark.png',
-      bowlImage: 'assets/images/meal-vanillekwark-bowl.png',
+      image: 'assets/images/meal-vanillekwark.webp',
+      bowlImage: 'assets/images/meal-vanillekwark-bowl.webp',
       rotateImage: true,
       mediaBg: 'default',
       ingredients: [
@@ -511,7 +511,7 @@
       description: 'Rijke tomatensoep met ui en groentebouillon.',
       prepTime: '20 min',
       prepMinutes: 20,
-      image: 'assets/images/meal-tomatensoep.png',
+      image: 'assets/images/meal-tomatensoep.webp',
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
@@ -534,7 +534,7 @@
       description: 'Gewone, voedzame avondmaaltijd met pompoen en ui.',
       prepTime: '25 min',
       prepMinutes: 25,
-      image: 'assets/images/phase-3-vast.png',
+      image: 'assets/images/phase-3-vast.webp',
       rotateImage: false,
       mediaBg: 'light',
       ingredients: [
@@ -557,7 +557,7 @@
       description: 'Een fris glas naturel karnemelk.',
       prepTime: '1 min',
       prepMinutes: 1,
-      image: 'assets/images/meal-karnemelk.png',
+      image: 'assets/images/meal-karnemelk.webp',
       rotateImage: false,
       mediaBg: 'default',
       ingredients: [
