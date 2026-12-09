@@ -42,6 +42,9 @@
       (r.cookSteps || []).forEach((cs) => {
         if (cs.image) secondaryUrls.add(cs.image);
       });
+      if (r.cookDone && r.cookDone.image) {
+        secondaryUrls.add(r.cookDone.image);
+      }
     });
 
     Object.values(global.AppData.PRODUCTS || {}).forEach((p) => {

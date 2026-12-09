@@ -1286,6 +1286,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transform: scale(1.03);
 }
 
 .cook-step-media__img--rotate {
