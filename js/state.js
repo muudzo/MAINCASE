@@ -21,6 +21,9 @@
     storeCompactMode: false, // toggle matching 272:812 compact Jumbo cards
     checkedProductIds: [],
     activeCookingRecipeId: null,
+    cookingMode: 'list', // 'list' (Wat gaan we koken?) | 'steps' (Step by step)
+    cookingStepIndex: 0,
+    cookedRecipeIds: [],
     completedCookSteps: {} // { [recipeId]: [stepIndex, ...] }
   };
 
@@ -47,6 +50,7 @@
         storeCompactMode: state.storeCompactMode,
         checkedProductIds: state.checkedProductIds,
         activeCookingRecipeId: state.activeCookingRecipeId,
+        cookedRecipeIds: state.cookedRecipeIds,
         completedCookSteps: state.completedCookSteps
       };
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
@@ -211,11 +215,19 @@
     return formatted;
   }
 
+  function markRecipeCooked(recipeId) {
+    if (!state.cookedRecipeIds.includes(recipeId)) {
+      state.cookedRecipeIds = state.cookedRecipeIds.concat(recipeId);
+      notify();
+    }
+  }
+
   function resetAll() {
     Object.assign(state, DEFAULT_STATE, {
       history: [],
       shoppingMealIds: [],
       checkedProductIds: [],
+      cookedRecipeIds: [],
       completedCookSteps: {}
     });
     notify();
@@ -232,6 +244,7 @@
     loadDefaultDayMeals,
     toggleProductChecked,
     toggleCookStep,
+    markRecipeCooked,
     getAggregatedProductIds,
     getAggregatedIngredientAmounts,
     resetAll
