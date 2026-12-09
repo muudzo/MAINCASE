@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ORGANIC EXPLODED PLATE VIEW — Matching Figma Component 3 & Component 4
-   Warm woven ceramic bowl · Solid curved teal arcs · Borderless cutouts · #dbe9f1 labels
+   PUNCHY TACTILE ORGANIC EXPLODED PLATE — Component 3 & Component 4
+   Intact bowl tap -> Elastic squish + pop -> Shockwaves & sparks -> Bouncy bloom
    ========================================================================== */
 
 .screen--plate-exploded {
@@ -11,7 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 6px;
 }
 
@@ -19,7 +19,13 @@
   margin-bottom: 0;
 }
 
-/* Replay / Toggle Pill in Top Bar */
+.plate-topbar__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Top Bar Action Pills */
 .plate-mode-pill {
   display: inline-flex;
   align-items: center;
@@ -41,7 +47,17 @@
 }
 
 .plate-mode-pill:active {
-  transform: scale(0.96);
+  transform: scale(0.95);
+}
+
+.plate-mode-pill--replay {
+  background: var(--color-primary);
+  color: var(--color-white);
+  border-color: var(--color-primary);
+}
+
+.plate-mode-pill--replay:hover {
+  background: var(--color-primary-hover);
 }
 
 .plate-mode-pill__dot {
@@ -116,35 +132,75 @@
   position: relative;
   width: 100%;
   max-width: 354px;
-  height: calc(var(--stage-h, 364px) * var(--s, 1));
+  height: calc(var(--stage-h, 372px) * var(--s, 1));
   margin: 4px auto 6px;
   background: var(--color-surface);
   user-select: none;
   touch-action: manipulation;
+  overflow: visible;
 }
 
-/* Subtle warm shockwave ripple when bowl is tapped */
-.plate-pulse-ring {
+/* Inviting Ambient Tap Ripple around Intact Bowl */
+.plate-tap-sonar {
   display: block;
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(156px * var(--s, 1));
-  height: calc(156px * var(--s, 1));
+  width: calc(174px * var(--s, 1));
+  height: calc(174px * var(--s, 1));
   border-radius: 50%;
-  border: 2px solid rgba(0, 71, 108, 0.35);
-  background: rgba(219, 233, 241, 0.22);
-  transform: translate(
-    calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
-    calc(-50% + var(--dish-y, 0px) * var(--s, 1))
-  ) scale(0.88);
+  border: 2px solid rgba(1, 101, 153, 0.35);
+  transform: translate(-50%, -50%) scale(0.96);
   opacity: 0;
   pointer-events: none;
   z-index: 1;
 }
 
-.plate-pulse-ring.is-firing {
-  animation: organicPulse 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.explode-stage:not(.is-exploded):not(.is-animating) .plate-tap-sonar {
+  animation: tapSonar 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Double Explosive Shockwave Rings (driven by Web Animations API on burst) */
+.plate-shockwave {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(158px * var(--s, 1));
+  height: calc(158px * var(--s, 1));
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.plate-shockwave--primary {
+  border: 3px solid var(--color-primary);
+  background: radial-gradient(circle, rgba(219, 233, 241, 0.36) 0%, rgba(219, 233, 241, 0) 70%);
+}
+
+.plate-shockwave--warm {
+  border: 2.5px solid #d9a76a;
+}
+
+/* Radial Burst Sparks Layer */
+.burst-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+.burst-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 /* ==========================================================================
@@ -163,26 +219,17 @@
 .organic-arc {
   fill: none;
   stroke: var(--color-primary);
-  stroke-width: 2.2;
+  stroke-width: 2.3;
   stroke-linecap: round;
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   opacity: 0;
-  transition:
-    stroke-dashoffset 200ms ease-in 0ms,
-    opacity 160ms ease 0ms,
-    stroke-width 200ms ease,
-    stroke 200ms ease;
+  transition: stroke-width 180ms ease, stroke 180ms ease, opacity 200ms ease;
 }
 
 .explode-stage.is-exploded .organic-arc {
   stroke-dashoffset: 0;
   opacity: 1;
-  transition:
-    stroke-dashoffset 380ms var(--ease-drawer, cubic-bezier(0.22, 1, 0.36, 1)) calc(120ms + var(--i, 0) * 85ms),
-    opacity 180ms ease calc(100ms + var(--i, 0) * 85ms),
-    stroke-width 200ms ease,
-    stroke 200ms ease;
 }
 
 .explode-stage.has-spotlight .organic-arc:not(.is-active) {
@@ -191,7 +238,7 @@
 
 .explode-stage.has-spotlight .organic-arc.is-active {
   stroke: var(--color-accent);
-  stroke-width: 3.2;
+  stroke-width: 3.3;
   opacity: 1;
 }
 
@@ -202,16 +249,12 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(158px * var(--s, 1));
-  height: calc(158px * var(--s, 1));
+  width: calc(168px * var(--s, 1));
+  height: calc(168px * var(--s, 1));
   border-radius: 50%;
   padding: calc(13px * var(--s, 1));
-  z-index: 4;
+  z-index: 5;
   transform: translate3d(-50%, -50%, 0) scale(1);
-  transition:
-    transform 460ms var(--ease-dish-settle, cubic-bezier(0.22, 1.24, 0.36, 1)),
-    box-shadow 320ms ease;
-  /* Warm woven sandstone ceramic rim */
   background:
     repeating-radial-gradient(
       circle at 50% 50%,
@@ -221,29 +264,24 @@
       #d4a46a 5.2px
     );
   box-shadow:
-    0 12px 26px rgba(132, 92, 46, 0.18),
-    0 2px 6px rgba(132, 92, 46, 0.14),
-    inset 0 1px 2px rgba(255, 250, 240, 0.8),
+    0 14px 30px rgba(132, 92, 46, 0.22),
+    0 3px 8px rgba(132, 92, 46, 0.16),
+    inset 0 1px 2px rgba(255, 250, 240, 0.82),
     inset 0 -2px 5px rgba(154, 106, 52, 0.28);
+  transition: box-shadow 220ms ease;
 }
 
 .plate-medallion:hover {
   box-shadow:
-    0 16px 32px rgba(132, 92, 46, 0.24),
-    0 3px 8px rgba(132, 92, 46, 0.16),
-    inset 0 1px 2px rgba(255, 250, 240, 0.85),
-    inset 0 -2px 5px rgba(154, 106, 52, 0.3);
+    0 18px 36px rgba(132, 92, 46, 0.28),
+    0 4px 10px rgba(132, 92, 46, 0.18),
+    inset 0 1px 2px rgba(255, 250, 240, 0.88),
+    inset 0 -2px 5px rgba(154, 106, 52, 0.32);
 }
 
 .plate-medallion:focus-visible {
   outline: 3px solid var(--color-accent);
-  outline-offset: 5px;
-}
-
-.explode-stage.is-anticipating .plate-medallion {
-  will-change: transform;
-  transform: translate3d(-50%, -50%, 0) scale(0.93);
-  transition: transform 105ms var(--ease-anticipate, cubic-bezier(0.4, 0, 0.2, 1));
+  outline-offset: 6px;
 }
 
 .explode-stage.is-exploded .plate-medallion {
@@ -251,13 +289,7 @@
     calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
     calc(-50% + var(--dish-y, 0px) * var(--s, 1)),
     0
-  ) scale(0.925);
-}
-
-.explode-stage.is-reassembling .plate-medallion {
-  will-change: transform;
-  transform: translate3d(-50%, -50%, 0) scale(1);
-  transition: transform 400ms var(--ease-dish-settle, cubic-bezier(0.22, 1.24, 0.36, 1)) 80ms;
+  ) scale(0.87);
 }
 
 .plate-medallion__frame {
@@ -281,38 +313,44 @@
   transform: scale(1.16);
 }
 
-/* Portrait vanillekwark rotated cleanly to fill inner circular bowl */
 .plate-medallion__img--rotate {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: calc(144px * var(--s, 1));
-  height: calc(216px * var(--s, 1));
+  width: calc(152px * var(--s, 1));
+  height: calc(228px * var(--s, 1));
   transform: translate(-50%, -50%) rotate(90deg);
   object-fit: cover;
 }
 
-/* Floating Tap Hint Pill below intact bowl */
+/* Inviting Tap CTA Pill below intact bowl */
 .plate-medallion__cta {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   position: absolute;
   left: 50%;
-  bottom: -16px;
+  bottom: -18px;
   transform: translateX(-50%);
   white-space: nowrap;
   background: var(--color-primary);
   color: var(--color-white);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
-  padding: 5px 13px;
+  padding: 6px 14px;
   border-radius: 999px;
-  box-shadow: 0 6px 14px rgba(0, 71, 108, 0.26);
-  transition: opacity 200ms ease, transform 220ms var(--ease-smooth);
+  box-shadow: 0 8px 18px rgba(0, 71, 108, 0.3);
+  transition: opacity 180ms ease, transform 200ms var(--ease-spring);
 }
 
-.explode-stage.is-exploded .plate-medallion__cta {
+.explode-stage:not(.is-exploded):not(.is-animating) .plate-medallion__cta {
+  animation: ctaNudge 2.2s ease-in-out infinite;
+}
+
+.explode-stage.is-exploded .plate-medallion__cta,
+.explode-stage.is-animating .plate-medallion__cta {
   opacity: 0;
-  transform: translateX(-50%) scale(0.7);
+  transform: translateX(-50%) scale(0.6);
   pointer-events: none;
 }
 
@@ -322,7 +360,7 @@
 .orbit-layer {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 6;
   pointer-events: none;
 }
 
@@ -330,34 +368,32 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(122px * var(--s, 1));
+  width: calc(124px * var(--s, 1));
   padding: 2px;
   background: transparent;
   border: none;
-  transform: translate3d(-50%, -50%, 0) scale(0.3);
+  transform: translate3d(-50%, -50%, 0) scale(0.18);
   opacity: 0;
   pointer-events: none;
-  z-index: 5;
+  z-index: 6;
   text-align: center;
-  transition: opacity 220ms ease;
+  transition: opacity 200ms ease;
+}
+
+.explode-stage.is-exploded .organic-item {
+  transform: translate3d(
+    calc(-50% + var(--dx, 0px) * var(--s, 1)),
+    calc(-50% + var(--dy, 0px) * var(--s, 1)),
+    0
+  ) scale(1);
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .organic-item:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 4px;
   border-radius: 14px;
-}
-
-.explode-stage.is-exploded .organic-item {
-  pointer-events: auto;
-  will-change: transform, opacity;
-  animation: organicBloom 560ms var(--ease-burst, cubic-bezier(0.18, 0.89, 0.32, 1.16)) calc(140ms + var(--i, 0) * 85ms) both;
-}
-
-.explode-stage.is-reassembling .organic-item {
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: organicRetract 340ms var(--ease-pull-in, cubic-bezier(0.55, 0.06, 0.68, 0.19)) calc((var(--count, 3) - 1 - var(--i, 0)) * 40ms) both;
 }
 
 .organic-item__float {
@@ -368,8 +404,8 @@
   transition: transform 240ms var(--ease-spring);
 }
 
-.explode-stage.is-exploded:not(.has-spotlight) .organic-item__float {
-  animation: organicIdle 3.8s ease-in-out calc(var(--i, 0) * -0.9s) infinite;
+.explode-stage.is-exploded:not(.is-animating):not(.has-spotlight) .organic-item__float {
+  animation: organicIdle 3.6s ease-in-out calc(var(--i, 0) * -0.85s) infinite;
 }
 
 .organic-item:hover .organic-item__float,
@@ -378,7 +414,7 @@
 }
 
 .organic-item:hover .organic-item__float {
-  transform: scale(1.06);
+  transform: scale(1.08);
 }
 
 .organic-item__visual {
@@ -395,9 +431,7 @@
   width: calc(62px * var(--s, 1));
   height: calc(56px * var(--s, 1));
   object-fit: contain;
-  /* Pure white cutout background disappears cleanly onto the white stage */
   mix-blend-mode: multiply;
-  transition: transform 220ms var(--ease-spring);
 }
 
 .organic-item__text {
@@ -406,14 +440,15 @@
   align-items: center;
   gap: 2px;
   opacity: 0;
-  transform: translateY(6px);
+  transform: scale(0.72) translateY(6px);
 }
 
 .explode-stage.is-exploded .organic-item__text {
-  animation: labelReveal 320ms var(--ease-drawer, cubic-bezier(0.22, 1, 0.36, 1)) calc(290ms + var(--i, 0) * 85ms) both;
+  opacity: 1;
+  transform: scale(1) translateY(0);
 }
 
-/* Signature pale-blue highlight mark behind ingredient name (Component 3 & 4) */
+/* Signature pale-blue highlight mark behind ingredient name */
 .organic-item__name {
   display: inline;
   background: var(--color-surface-active);
@@ -438,25 +473,25 @@
 
 /* Spotlight Active & Dimmed States */
 .explode-stage.has-spotlight .organic-item:not(.is-active) {
-  opacity: 0.42;
+  opacity: 0.4;
 }
 
 .explode-stage.has-spotlight .organic-item:not(.is-active) .organic-item__float {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 .explode-stage.has-spotlight .organic-item.is-active {
-  z-index: 7;
+  z-index: 8;
   opacity: 1;
 }
 
 .explode-stage.has-spotlight .organic-item.is-active .organic-item__float {
-  transform: scale(1.09);
+  transform: scale(1.1);
 }
 
 .explode-stage.has-spotlight .organic-item.is-active .organic-item__visual {
-  background: rgba(219, 233, 241, 0.52);
-  box-shadow: 0 0 0 5px rgba(219, 233, 241, 0.38);
+  background: rgba(219, 233, 241, 0.54);
+  box-shadow: 0 0 0 5px rgba(219, 233, 241, 0.4);
 }
 
 .explode-stage.has-spotlight .organic-item.is-active .organic-item__name {
@@ -603,85 +638,29 @@
 }
 
 /* ==========================================================================
-   KEYFRAMES (GPU Compositor-Only)
+   AMBIENT IDLE KEYFRAMES
    ========================================================================== */
-@keyframes organicPulse {
+@keyframes tapSonar {
   0% {
-    transform: translate(
-      calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
-      calc(-50% + var(--dish-y, 0px) * var(--s, 1))
-    ) scale(0.88);
+    transform: translate(-50%, -50%) scale(0.95);
     opacity: 0.55;
   }
-  100% {
-    transform: translate(
-      calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
-      calc(-50% + var(--dish-y, 0px) * var(--s, 1))
-    ) scale(1.48);
-    opacity: 0;
-  }
-}
-
-@keyframes organicBloom {
-  0% {
-    transform: translate3d(
-      calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
-      calc(-50% + var(--dish-y, 0px) * var(--s, 1)),
-      0
-    ) scale(0.28);
-    opacity: 0;
-  }
-  22% {
-    opacity: 1;
-  }
-  58% {
-    transform: translate3d(
-      calc(-50% + var(--arc-x, 0px) * var(--s, 1)),
-      calc(-50% + var(--arc-y, 0px) * var(--s, 1)),
-      0
-    ) scale(1.05);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(
-      calc(-50% + var(--dx, 0px) * var(--s, 1)),
-      calc(-50% + var(--dy, 0px) * var(--s, 1)),
-      0
-    ) scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes organicRetract {
-  0% {
-    transform: translate3d(
-      calc(-50% + var(--dx, 0px) * var(--s, 1)),
-      calc(-50% + var(--dy, 0px) * var(--s, 1)),
-      0
-    ) scale(1);
-    opacity: 1;
-  }
   70% {
-    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1.34);
+    opacity: 0;
   }
   100% {
-    transform: translate3d(
-      calc(-50% + var(--dish-x, 0px) * var(--s, 1)),
-      calc(-50% + var(--dish-y, 0px) * var(--s, 1)),
-      0
-    ) scale(0.25);
+    transform: translate(-50%, -50%) scale(1.34);
     opacity: 0;
   }
 }
 
-@keyframes labelReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(6px);
+@keyframes ctaNudge {
+  0%, 100% {
+    transform: translateX(-50%) scale(1);
   }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
+  50% {
+    transform: translateX(-50%) scale(1.06);
   }
 }
 
@@ -690,7 +669,7 @@
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(0, -2.5px, 0);
+    transform: translate3d(0, -3px, 0);
   }
 }
 
@@ -698,39 +677,9 @@
    REDUCED MOTION ACCESSIBILITY FALLBACK
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .explode-stage,
-  .plate-medallion,
-  .plate-pulse-ring,
-  .organic-arc,
-  .organic-item,
-  .organic-item__float,
-  .organic-item__text,
-  .ingredient-drawer {
+  .plate-tap-sonar,
+  .plate-medallion__cta,
+  .organic-item__float {
     animation: none !important;
-    transition-duration: 140ms !important;
-    transition-delay: 0ms !important;
-  }
-
-  .plate-pulse-ring {
-    display: none;
-  }
-
-  .explode-stage.is-exploded .organic-item {
-    transform: translate3d(
-      calc(-50% + var(--dx, 0px) * var(--s, 1)),
-      calc(-50% + var(--dy, 0px) * var(--s, 1)),
-      0
-    ) scale(1);
-    opacity: 1;
-  }
-
-  .explode-stage.is-exploded .organic-item__text {
-    opacity: 1;
-    transform: none;
-  }
-
-  .explode-stage.is-exploded .organic-arc {
-    stroke-dashoffset: 0;
-    opacity: 1;
   }
 }
