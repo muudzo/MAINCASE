@@ -18,6 +18,50 @@
   let lastShoppingCount = null;
 
   const HIDE_NAV_SCREENS = new Set(['welcome', 'phase-select', 'other-recipes']);
+  const preloadedImages = new Map();
+
+  function preloadImageUrl(src) {
+    if (!src || preloadedImages.has(src)) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    preloadedImages.set(src, img);
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
+  }
+
+  function preloadAppImages() {
+    if (!global.AppData) return;
+    const priorityUrls = new Set(['assets/images/woven-mat-ring.webp']);
+    const secondaryUrls = new Set();
+
+    (global.AppData.RECIPES || []).forEach((r) => {
+      if (r.image) priorityUrls.add(r.image);
+      if (r.bowlImage) priorityUrls.add(r.bowlImage);
+    });
+
+    Object.values(global.AppData.PRODUCTS || {}).forEach((p) => {
+      if (p.culinaryImage) priorityUrls.add(p.culinaryImage);
+      if (p.ah && p.ah.image) secondaryUrls.add(p.ah.image);
+      if (p.jumbo && p.jumbo.image) secondaryUrls.add(p.jumbo.image);
+    });
+
+    (global.AppData.PHASES || []).forEach((ph) => {
+      if (ph.image) secondaryUrls.add(ph.image);
+    });
+
+    /* Warm all meal photos, bowls, mat & culinary cutouts right away */
+    priorityUrls.forEach(preloadImageUrl);
+
+    /* Warm supermarket product & phase images during idle time */
+    const warmSecondary = () => secondaryUrls.forEach(preloadImageUrl);
+    if (typeof global.requestIdleCallback === 'function') {
+      global.requestIdleCallback(warmSecondary, { timeout: 1200 });
+    } else {
+      setTimeout(warmSecondary, 350);
+    }
+  }
 
   function showToast(message) {
     if (!toastEl) return;
@@ -122,6 +166,9 @@
     mainEl.innerHTML = renderScreenHtml(state);
     if (screenChanged) {
       mainEl.scrollTop = 0;
+    } else {
+      const activeSection = mainEl.querySelector('.screen');
+      if (activeSection) activeSection.style.animation = 'none';
     }
 
     if (state.screen === 'exploding-plate' && global.AppViews.explodingPlate.mount) {
@@ -167,6 +214,7 @@
 
     global.AppState.subscribe(render);
     render(global.AppState.getState());
+    preloadAppImages();
   }
 
   document.addEventListener('DOMContentLoaded', init);
