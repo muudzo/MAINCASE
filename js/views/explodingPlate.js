@@ -1,4 +1,4 @@
-/* Organic Exploded Plate View Engine — Matching Figma Component 3 & Component 4 */
+/* Punchy Tactile Organic Exploded Plate Engine (Web Animations API + Component 3 & 4) */
 
 (function (global) {
   'use strict';
@@ -6,16 +6,15 @@
   /* Asymmetric editorial coordinates matching Component 3 (N=2) & Component 4 (N=3) */
   const LAYOUTS = {
     1: {
-      stageH: 248,
+      stageH: 256,
       dishX: -58,
       dishY: 0,
       nodes: [
         {
           dx: 96,
           dy: 0,
-          arcX: 62,
-          arcY: -18,
-          path: 'M 192 124 Q 214 102 238 112'
+          launchRot: -18,
+          path: 'M 192 128 Q 214 106 238 116'
         }
       ]
     },
@@ -28,15 +27,13 @@
         {
           dx: -92,
           dy: -108,
-          arcX: -72,
-          arcY: -76,
+          launchRot: -22,
           path: 'M 155 106 Q 150 76 126 68'
         },
         {
           dx: 92,
           dy: 108,
-          arcX: 72,
-          arcY: 78,
+          launchRot: 22,
           path: 'M 195 250 Q 204 274 228 274'
         }
       ]
@@ -50,27 +47,24 @@
         {
           dx: -104,
           dy: -116,
-          arcX: -82,
-          arcY: -80,
+          launchRot: -24,
           path: 'M 152 119 Q 146 86 120 78'
         },
         {
           dx: 104,
           dy: -116,
-          arcX: 82,
-          arcY: -80,
+          launchRot: 24,
           path: 'M 202 119 Q 208 86 234 78'
         },
         {
           dx: 88,
           dy: 118,
-          arcX: 66,
-          arcY: 84,
+          launchRot: 18,
           path: 'M 194 261 Q 202 288 226 288'
         }
       ]
     },
-    /* 4-ingredient balanced organic quad (Romige pompoensoep) */
+    /* 4-ingredient organic quad (Romige pompoensoep) */
     4: {
       stageH: 380,
       dishX: 0,
@@ -79,38 +73,35 @@
         {
           dx: -104,
           dy: -120,
-          arcX: -82,
-          arcY: -84,
+          launchRot: -24,
           path: 'M 148 122 Q 140 88 118 78'
         },
         {
           dx: 104,
           dy: -120,
-          arcX: 82,
-          arcY: -84,
+          launchRot: 24,
           path: 'M 206 122 Q 214 88 236 78'
         },
         {
           dx: -104,
           dy: 120,
-          arcX: -82,
-          arcY: 84,
+          launchRot: 20,
           path: 'M 148 258 Q 138 292 116 296'
         },
         {
           dx: 104,
           dy: 120,
-          arcX: 82,
-          arcY: 84,
+          launchRot: -20,
           path: 'M 206 258 Q 216 292 238 296'
         }
       ]
     }
   };
 
-  let anticipationTimer = null;
-  let reassembleTimer = null;
-  let autoExplodeTimer = null;
+  const SPARK_COLORS = ['#00476c', '#016599', '#dbe9f1', '#dfb680', '#d4a46a'];
+
+  let activeAnimations = [];
+  let finishTimer = null;
   let resizeObserver = null;
   let keydownHandler = null;
 
@@ -122,24 +113,35 @@
     );
   }
 
-  function clearAllTimers() {
-    if (anticipationTimer) {
-      clearTimeout(anticipationTimer);
-      anticipationTimer = null;
+  function cancelActiveAnimations() {
+    if (finishTimer) {
+      clearTimeout(finishTimer);
+      finishTimer = null;
     }
-    if (reassembleTimer) {
-      clearTimeout(reassembleTimer);
-      reassembleTimer = null;
-    }
-    if (autoExplodeTimer) {
-      clearTimeout(autoExplodeTimer);
-      autoExplodeTimer = null;
-    }
+    activeAnimations.forEach((anim) => {
+      try {
+        anim.cancel();
+      } catch (_) {
+        /* Ignore already-finished animations */
+      }
+    });
+    activeAnimations = [];
+  }
+
+  function trackAnim(anim) {
+    if (anim) activeAnimations.push(anim);
+    return anim;
   }
 
   function getLayoutForCount(count) {
     const clamped = Math.max(1, Math.min(4, count));
     return LAYOUTS[clamped];
+  }
+
+  function getStageScale(stage) {
+    if (!stage) return 1;
+    const width = stage.clientWidth || 354;
+    return Math.min(1, width / 354);
   }
 
   function getIngredientLabel(ing, product) {
@@ -202,7 +204,7 @@
 
   function getCaptionText(state, recipe) {
     if (!state.plateExploded) {
-      return 'Tik op het bord om de ingrediënten te bekijken';
+      return 'Tik op het bord om de ingrediënten te laten ontploffen!';
     }
     if (state.selectedIngredientId) {
       return 'Tik op een ander ingrediënt of naast het bord om te sluiten';
@@ -233,6 +235,7 @@
           <path
             class="organic-arc ${isActive ? 'is-active' : ''}"
             data-product-id="${ing.productId}"
+            data-index="${idx}"
             style="--i: ${idx};"
             d="${geom.path}"
             pathLength="100"
@@ -254,9 +257,10 @@
           <button
             type="button"
             class="organic-item ${isActive ? 'is-active' : ''}"
-            style="--i: ${idx}; --count: ${count}; --dx: ${geom.dx}px; --dy: ${geom.dy}px; --arc-x: ${geom.arcX}px; --arc-y: ${geom.arcY}px;"
+            style="--i: ${idx}; --count: ${count}; --dx: ${geom.dx}px; --dy: ${geom.dy}px;"
             data-action="inspect-ingredient"
             data-product-id="${ing.productId}"
+            data-index="${idx}"
             tabindex="${isExploded ? '0' : '-1'}"
             aria-label="${label}, ${ing.amount}"
             aria-pressed="${isActive}"
@@ -285,16 +289,28 @@
           <button type="button" class="back-btn" data-action="go-back" aria-label="Terug">
             <img src="assets/icons/back-arrow.svg" width="31" height="24" alt="" />
           </button>
-          <button
-            type="button"
-            class="plate-mode-pill"
-            id="plate-mode-pill"
-            data-action="toggle-plate-explode"
-            aria-expanded="${isExploded}"
-          >
-            <span class="plate-mode-pill__dot" aria-hidden="true"></span>
-            <span class="plate-mode-pill__text">${isExploded ? 'Bord samenvoegen' : 'Open bord'}</span>
-          </button>
+
+          <div class="plate-topbar__controls">
+            <button
+              type="button"
+              class="plate-mode-pill plate-mode-pill--replay ${isExploded ? '' : 'is-hidden'}"
+              id="plate-replay-pill"
+              data-action="replay-plate-explode"
+              aria-label="Speel explosie opnieuw af"
+            >
+              ↺ Opnieuw
+            </button>
+            <button
+              type="button"
+              class="plate-mode-pill"
+              id="plate-mode-pill"
+              data-action="toggle-plate-explode"
+              aria-expanded="${isExploded}"
+            >
+              <span class="plate-mode-pill__dot" aria-hidden="true"></span>
+              <span class="plate-mode-pill__text">${isExploded ? 'Samenvoegen' : 'Ontplof bord'}</span>
+            </button>
+          </div>
         </div>
 
         <header class="plate-header">
@@ -314,7 +330,10 @@
           id="plate-stage"
           style="--stage-h: ${layout.stageH}px; --dish-x: ${layout.dishX}px; --dish-y: ${layout.dishY}px; --s: 1;"
         >
-          <span class="plate-pulse-ring" id="plate-pulse-ring" aria-hidden="true"></span>
+          <span class="plate-tap-sonar" aria-hidden="true"></span>
+          <span class="plate-shockwave plate-shockwave--primary" id="shockwave-primary" aria-hidden="true"></span>
+          <span class="plate-shockwave plate-shockwave--warm" id="shockwave-warm" aria-hidden="true"></span>
+          <div class="burst-sparks" id="burst-sparks" aria-hidden="true"></div>
 
           <svg class="organic-arcs" viewBox="0 0 354 ${layout.stageH}" aria-hidden="true" focusable="false">
             ${arcsHtml}
@@ -326,7 +345,7 @@
             id="plate-medallion"
             data-action="toggle-plate-explode"
             aria-expanded="${isExploded}"
-            aria-label="${isExploded ? 'Bord samenvoegen' : 'Tik om ingrediënten uit te klappen'}"
+            aria-label="${isExploded ? 'Bord samenvoegen' : 'Tik om het bord te laten ontploffen'}"
           >
             <span class="plate-medallion__frame">
               <img
@@ -335,7 +354,7 @@
                 alt="${recipe.title}"
               />
             </span>
-            <span class="plate-medallion__cta">Tik op het bord</span>
+            <span class="plate-medallion__cta">Tik om te ontploffen</span>
           </button>
 
           <div class="orbit-layer" id="orbit-layer" aria-hidden="${!isExploded}">
@@ -376,17 +395,8 @@
 
   function updateStageScale(stage) {
     if (!stage) return;
-    const width = stage.clientWidth || 354;
-    const scale = Math.min(1, width / 354);
+    const scale = getStageScale(stage);
     stage.style.setProperty('--s', scale.toFixed(4));
-  }
-
-  function firePulseRing(root) {
-    const ring = root.querySelector('#plate-pulse-ring');
-    if (!ring || prefersReducedMotion()) return;
-    ring.classList.remove('is-firing');
-    void ring.offsetWidth;
-    ring.classList.add('is-firing');
   }
 
   function setNodesInteractive(root, interactive) {
@@ -405,20 +415,395 @@
     if (pill) {
       pill.setAttribute('aria-expanded', String(isExploded));
       const txt = pill.querySelector('.plate-mode-pill__text');
-      if (txt) txt.textContent = isExploded ? 'Bord samenvoegen' : 'Open bord';
+      if (txt) txt.textContent = isExploded ? 'Samenvoegen' : 'Ontplof bord';
+    }
+    const replayPill = root.querySelector('#plate-replay-pill');
+    if (replayPill) {
+      replayPill.classList.toggle('is-hidden', !isExploded);
     }
     const medallion = root.querySelector('#plate-medallion');
     if (medallion) {
       medallion.setAttribute('aria-expanded', String(isExploded));
       medallion.setAttribute(
         'aria-label',
-        isExploded ? 'Bord samenvoegen' : 'Tik om ingrediënten uit te klappen'
+        isExploded ? 'Bord samenvoegen' : 'Tik om het bord te laten ontploffen'
       );
     }
     const caption = root.querySelector('#explode-caption');
     if (caption) {
       caption.textContent = getCaptionText(state, recipe);
     }
+  }
+
+  function spawnBurstSparks(root, dishX, dishY, scale) {
+    const container = root.querySelector('#burst-sparks');
+    if (!container || prefersReducedMotion() || !container.animate) return;
+    container.innerHTML = '';
+
+    const sparkCount = 10;
+    for (let i = 0; i < sparkCount; i += 1) {
+      const spark = document.createElement('span');
+      spark.className = 'burst-spark';
+      const angle = (Math.PI * 2 * i) / sparkCount + (i % 2 === 0 ? 0.14 : -0.1);
+      const dist = (96 + (i % 3) * 20) * scale;
+      const isPill = i % 2 === 0;
+      const w = isPill ? 11 : 7;
+      const h = isPill ? 4.5 : 7;
+      const deg = (angle * 180) / Math.PI;
+
+      spark.style.width = `${w}px`;
+      spark.style.height = `${h}px`;
+      spark.style.background = SPARK_COLORS[i % SPARK_COLORS.length];
+      container.appendChild(spark);
+
+      const startX = dishX * scale;
+      const startY = dishY * scale;
+      const endX = startX + Math.cos(angle) * dist;
+      const endY = startY + Math.sin(angle) * dist;
+
+      const anim = trackAnim(
+        spark.animate(
+          [
+            {
+              transform: `translate3d(calc(-50% + ${startX}px), calc(-50% + ${startY}px), 0) rotate(${deg}deg) scale(0.4)`,
+              opacity: 0
+            },
+            {
+              transform: `translate3d(calc(-50% + ${startX + (endX - startX) * 0.42}px), calc(-50% + ${startY + (endY - startY) * 0.42}px), 0) rotate(${deg}deg) scale(1.15)`,
+              opacity: 0.95,
+              offset: 0.25
+            },
+            {
+              transform: `translate3d(calc(-50% + ${endX}px), calc(-50% + ${endY}px), 0) rotate(${deg}deg) scale(0.15)`,
+              opacity: 0
+            }
+          ],
+          {
+            duration: 500 + (i % 3) * 55,
+            delay: 95 + (i % 2) * 25,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'forwards'
+          }
+        )
+      );
+      anim.onfinish = () => spark.remove();
+    }
+  }
+
+  /* Full Punchy & Tactile Web Animations API Explosion Choreography */
+  function runExplodeAnimation(root, state, recipe) {
+    const stage = root.querySelector('#plate-stage');
+    const medallion = root.querySelector('#plate-medallion');
+    if (!stage || !medallion) return;
+
+    cancelActiveAnimations();
+    const visibleCount = Math.min(4, recipe.ingredients.length);
+    const layout = getLayoutForCount(visibleCount);
+    const s = getStageScale(stage);
+
+    if (prefersReducedMotion() || typeof medallion.animate !== 'function') {
+      stage.classList.add('is-exploded');
+      setNodesInteractive(root, true);
+      updateControlsCopy(root, state, recipe);
+      return;
+    }
+
+    stage.classList.add('is-exploded', 'is-animating');
+    setNodesInteractive(root, true);
+    updateControlsCopy(root, state, recipe);
+
+    const dxDish = layout.dishX * s;
+    const dyDish = layout.dishY * s;
+
+    /* 1. Bowl Charge Squish -> Explosive Pop -> Elastic Wobble Settle */
+    trackAnim(
+      medallion.animate(
+        [
+          { transform: 'translate3d(-50%, -50%, 0) scale(1) rotate(0deg)', offset: 0 },
+          { transform: 'translate3d(-50%, -50%, 0) scale(0.84, 0.88) rotate(-4deg)', offset: 0.16 },
+          {
+            transform: `translate3d(calc(-50% + ${dxDish * 0.55}px), calc(-50% + ${dyDish * 0.55}px), 0) scale(1.14) rotate(3deg)`,
+            offset: 0.38
+          },
+          {
+            transform: `translate3d(calc(-50% + ${dxDish}px), calc(-50% + ${dyDish}px), 0) scale(0.82) rotate(-1.5deg)`,
+            offset: 0.64
+          },
+          {
+            transform: `translate3d(calc(-50% + ${dxDish}px), calc(-50% + ${dyDish}px), 0) scale(0.91) rotate(0.6deg)`,
+            offset: 0.84
+          },
+          {
+            transform: `translate3d(calc(-50% + ${dxDish}px), calc(-50% + ${dyDish}px), 0) scale(0.87) rotate(0deg)`,
+            offset: 1
+          }
+        ],
+        {
+          duration: 640,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'none'
+        }
+      )
+    );
+
+    /* 2. Double Concentric Shockwave Rings */
+    const wave1 = root.querySelector('#shockwave-primary');
+    if (wave1) {
+      trackAnim(
+        wave1.animate(
+          [
+            {
+              transform: `translate3d(calc(-50% + ${dxDish}px), calc(-50% + ${dyDish}px), 0) scale(0.75)`,
+              opacity: 0.72
+            },
+            {
+              transform: `translate3d(calc(-50% + ${dxDish}px), calc(-50% + ${dyDish}px), 0) scale(1.78)`,
+              opacity: 0
+            }
+          ],
+          {
+            duration: 540,
+            delay: 100,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'none'
+          }
+        )
+      );
+    }
+
+    const wave2 = root.querySelector('#shockwave-warm');
+    if (wave2) {
+      trackAnim(
+        wave2.animate(
+          [
+            {
+              transform: `translate3d(calc(-50% + ${dxDish}px), calc(-50% + ${dyDish}px), 0) scale(0.8)`,
+              opacity: 0.68
+            },
+            {
+              transform: `translate3d(calc(-50% + ${dxDish}px), calc(-50% + ${dyDish}px), 0) scale(1.56)`,
+              opacity: 0
+            }
+          ],
+          {
+            duration: 480,
+            delay: 155,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'none'
+          }
+        )
+      );
+    }
+
+    /* 3. Radial Burst Sparks */
+    spawnBurstSparks(root, layout.dishX, layout.dishY, s);
+
+    /* 4. Bouncy Elastic Ingredient Launch with 18% Overshoot */
+    root.querySelectorAll('.organic-item').forEach((item) => {
+      const idx = Number(item.dataset.index || 0);
+      const geom = layout.nodes[idx];
+      if (!geom) return;
+
+      const tx = geom.dx * s;
+      const ty = geom.dy * s;
+      const launchRot = geom.launchRot || 0;
+      const stagger = 105 + idx * 55;
+
+      trackAnim(
+        item.animate(
+          [
+            {
+              transform: `translate3d(calc(-50% + ${dxDish}px), calc(-50% + ${dyDish}px), 0) scale(0.16) rotate(${launchRot}deg)`,
+              opacity: 0,
+              offset: 0
+            },
+            {
+              transform: `translate3d(calc(-50% + ${dxDish + (tx - dxDish) * 0.45}px), calc(-50% + ${dyDish + (ty - dyDish) * 0.45}px), 0) scale(0.85) rotate(${launchRot * 0.5}deg)`,
+              opacity: 1,
+              offset: 0.18
+            },
+            {
+              transform: `translate3d(calc(-50% + ${tx * 1.18}px), calc(-50% + ${ty * 1.18}px), 0) scale(1.15) rotate(${-launchRot * 0.25}deg)`,
+              opacity: 1,
+              offset: 0.48
+            },
+            {
+              transform: `translate3d(calc(-50% + ${tx * 0.95}px), calc(-50% + ${ty * 0.95}px), 0) scale(0.94) rotate(${launchRot * 0.1}deg)`,
+              opacity: 1,
+              offset: 0.72
+            },
+            {
+              transform: `translate3d(calc(-50% + ${tx * 1.03}px), calc(-50% + ${ty * 1.03}px), 0) scale(1.03) rotate(0deg)`,
+              opacity: 1,
+              offset: 0.88
+            },
+            {
+              transform: `translate3d(calc(-50% + ${tx}px), calc(-50% + ${ty}px), 0) scale(1) rotate(0deg)`,
+              opacity: 1,
+              offset: 1
+            }
+          ],
+          {
+            duration: 660,
+            delay: stagger,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'backwards'
+          }
+        )
+      );
+
+      /* Highlighted label + quantity spring pop right as ingredient settles */
+      const textEl = item.querySelector('.organic-item__text');
+      if (textEl) {
+        trackAnim(
+          textEl.animate(
+            [
+              { opacity: 0, transform: 'scale(0.55) translateY(10px)', offset: 0 },
+              { opacity: 1, transform: 'scale(1.09) translateY(-1px)', offset: 0.65 },
+              { opacity: 1, transform: 'scale(1) translateY(0)', offset: 1 }
+            ],
+            {
+              duration: 320,
+              delay: stagger + 165,
+              easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+              fill: 'backwards'
+            }
+          )
+        );
+      }
+    });
+
+    /* 5. Solid Curved Teal Arcs Whip Outward */
+    root.querySelectorAll('.organic-arc').forEach((arc) => {
+      const idx = Number(arc.dataset.index || 0);
+      trackAnim(
+        arc.animate(
+          [
+            { strokeDashoffset: 102, opacity: 0, offset: 0 },
+            { strokeDashoffset: 78, opacity: 1, offset: 0.2 },
+            { strokeDashoffset: 0, opacity: 1, offset: 1 }
+          ],
+          {
+            duration: 340,
+            delay: 205 + idx * 55,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'backwards'
+          }
+        )
+      );
+    });
+
+    finishTimer = window.setTimeout(() => {
+      finishTimer = null;
+      stage.classList.remove('is-animating');
+    }, 820);
+  }
+
+  /* Snappy Reassemble Animation (ingredients zip back into bowl + elastic gulp) */
+  function runReassembleAnimation(root, state, recipe) {
+    const stage = root.querySelector('#plate-stage');
+    const medallion = root.querySelector('#plate-medallion');
+    if (!stage || !medallion) return;
+
+    cancelActiveAnimations();
+    const visibleCount = Math.min(4, recipe.ingredients.length);
+    const layout = getLayoutForCount(visibleCount);
+    const s = getStageScale(stage);
+
+    stage.classList.remove('has-spotlight', 'is-exploded');
+    setNodesInteractive(root, false);
+    updateControlsCopy(root, state, recipe);
+
+    const drawer = root.querySelector('#ingredient-drawer');
+    if (drawer) drawer.classList.remove('is-open');
+    root.querySelectorAll('.organic-item.is-active, .organic-arc.is-active').forEach((el) => {
+      el.classList.remove('is-active');
+    });
+
+    if (prefersReducedMotion() || typeof medallion.animate !== 'function') {
+      return;
+    }
+
+    stage.classList.add('is-animating');
+    const dxDish = layout.dishX * s;
+    const dyDish = layout.dishY * s;
+
+    /* Retract arcs quickly */
+    root.querySelectorAll('.organic-arc').forEach((arc) => {
+      trackAnim(
+        arc.animate(
+          [
+            { strokeDashoffset: 0, opacity: 1 },
+            { strokeDashoffset: 102, opacity: 0 }
+          ],
+          { duration: 170, easing: 'ease-in', fill: 'none' }
+        )
+      );
+    });
+
+    /* Pull ingredients back inside bowl in reverse stagger */
+    root.querySelectorAll('.organic-item').forEach((item) => {
+      const idx = Number(item.dataset.index || 0);
+      const geom = layout.nodes[idx];
+      if (!geom) return;
+      const tx = geom.dx * s;
+      const ty = geom.dy * s;
+      const revDelay = (visibleCount - 1 - idx) * 35;
+
+      trackAnim(
+        item.animate(
+          [
+            {
+              transform: `translate3d(calc(-50% + ${tx}px), calc(-50% + ${ty}px), 0) scale(1)`,
+              opacity: 1,
+              offset: 0
+            },
+            {
+              transform: `translate3d(calc(-50% + ${tx * 1.06}px), calc(-50% + ${ty * 1.06}px), 0) scale(1.06)`,
+              opacity: 1,
+              offset: 0.22
+            },
+            {
+              transform: 'translate3d(-50%, -50%, 0) scale(0.18)',
+              opacity: 0,
+              offset: 1
+            }
+          ],
+          {
+            duration: 310,
+            delay: revDelay,
+            easing: 'cubic-bezier(0.55, 0.06, 0.68, 0.19)',
+            fill: 'none'
+          }
+        )
+      );
+    });
+
+    /* Bowl glides back to center and catches ingredients with an elastic gulp */
+    trackAnim(
+      medallion.animate(
+        [
+          {
+            transform: `translate3d(calc(-50% + ${dxDish}px), calc(-50% + ${dyDish}px), 0) scale(0.87)`,
+            offset: 0
+          },
+          { transform: 'translate3d(-50%, -50%, 0) scale(1.11)', offset: 0.62 },
+          { transform: 'translate3d(-50%, -50%, 0) scale(0.95)', offset: 0.84 },
+          { transform: 'translate3d(-50%, -50%, 0) scale(1)', offset: 1 }
+        ],
+        {
+          duration: 420,
+          delay: 90,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'none'
+        }
+      )
+    );
+
+    finishTimer = window.setTimeout(() => {
+      finishTimer = null;
+      stage.classList.remove('is-animating');
+    }, 520);
   }
 
   function syncSpotlightDOM(root, state, recipe) {
@@ -476,62 +861,20 @@
     if (!stage) return;
     const recipe = global.AppData.getRecipeById(state.selectedRecipeId);
 
-    /* 1. Anticipation -> Curved Arcs & Floating Ingredients Bloom */
     if (!prev.plateExploded && state.plateExploded) {
-      clearAllTimers();
-      stage.classList.remove('is-reassembling');
-
-      if (prefersReducedMotion()) {
-        stage.classList.add('is-exploded');
-        setNodesInteractive(root, true);
-        updateControlsCopy(root, state, recipe);
-      } else {
-        stage.classList.add('is-anticipating');
-        firePulseRing(root);
-        anticipationTimer = window.setTimeout(() => {
-          anticipationTimer = null;
-          stage.classList.remove('is-anticipating');
-          stage.classList.add('is-exploded');
-          setNodesInteractive(root, true);
-          updateControlsCopy(root, state, recipe);
-        }, 110);
-      }
+      runExplodeAnimation(root, state, recipe);
+    } else if (prev.plateExploded && !state.plateExploded) {
+      runReassembleAnimation(root, state, recipe);
     }
 
-    /* 2. Reassemble back into warm woven ceramic bowl */
-    if (prev.plateExploded && !state.plateExploded) {
-      clearAllTimers();
-      stage.classList.remove('is-anticipating', 'has-spotlight', 'is-exploded');
-      setNodesInteractive(root, false);
-      updateControlsCopy(root, state, recipe);
-
-      const drawer = root.querySelector('#ingredient-drawer');
-      if (drawer) drawer.classList.remove('is-open');
-
-      root.querySelectorAll('.organic-item.is-active, .organic-arc.is-active').forEach((el) => {
-        el.classList.remove('is-active');
-      });
-
-      if (!prefersReducedMotion()) {
-        stage.classList.add('is-reassembling');
-        reassembleTimer = window.setTimeout(() => {
-          reassembleTimer = null;
-          stage.classList.remove('is-reassembling');
-        }, 420);
-      }
-    }
-
-    /* 3. Ingredient Spotlight toggle */
     if (prev.selectedIngredientId !== state.selectedIngredientId && state.plateExploded) {
       syncSpotlightDOM(root, state, recipe);
     }
 
-    /* 4. Store switch inside inline supermarket drawer */
     if (prev.selectedStore !== state.selectedStore) {
       syncStoreDOM(root, state, recipe);
     }
 
-    /* 5. Add-to-shopping button sync */
     if (prev.shoppingCount !== state.shoppingMealIds.length) {
       const addBtn = root.querySelector('#plate-add-btn');
       if (addBtn) {
@@ -545,7 +888,7 @@
     }
   }
 
-  function mount(root, state) {
+  function mount(root) {
     cleanup();
     const stage = root.querySelector('#plate-stage');
     if (stage) {
@@ -569,22 +912,10 @@
       }
     };
     document.addEventListener('keydown', keydownHandler);
-
-    /* Poised assembled bowl for 200ms, then smoothly blooms open */
-    if (!state.plateExploded) {
-      const delay = prefersReducedMotion() ? 40 : 200;
-      autoExplodeTimer = window.setTimeout(() => {
-        autoExplodeTimer = null;
-        const st = global.AppState.getState();
-        if (st.screen === 'exploding-plate' && !st.plateExploded) {
-          global.AppState.setState({ plateExploded: true });
-        }
-      }, delay);
-    }
   }
 
   function cleanup() {
-    clearAllTimers();
+    cancelActiveAnimations();
     if (resizeObserver) {
       resizeObserver.disconnect();
       resizeObserver = null;
@@ -619,6 +950,13 @@
           plateExploded: !st.plateExploded,
           selectedIngredientId: null
         });
+      } else if (action === 'replay-plate-explode') {
+        const st = global.AppState.getState();
+        const recipe = global.AppData.getRecipeById(st.selectedRecipeId);
+        if (st.selectedIngredientId) {
+          global.AppState.setState({ selectedIngredientId: null });
+        }
+        runExplodeAnimation(container, global.AppState.getState(), recipe);
       } else if (action === 'inspect-ingredient') {
         const productId = target.dataset.productId;
         const st = global.AppState.getState();
