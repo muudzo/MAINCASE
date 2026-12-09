@@ -1,165 +1,108 @@
-/* Exploded Plate Interactive Radial View Engine (1-4 Ingredients, 60fps Spring + SVG Callouts) */
+/* Organic Exploded Plate View Engine — Matching Figma Component 3 & Component 4 */
 
 (function (global) {
   'use strict';
 
-  /* Collision-free 354px coordinate layouts for N = 1, 2, 3, 4 ingredients */
+  /* Asymmetric editorial coordinates matching Component 3 (N=2) & Component 4 (N=3) */
   const LAYOUTS = {
     1: {
       stageH: 248,
-      dishX: -73,
+      dishX: -58,
       dishY: 0,
       nodes: [
         {
-          dx: 91,
+          dx: 96,
           dy: 0,
-          arcX: 54,
-          arcY: -22,
-          launchRot: -10,
-          rot: 2,
-          path: 'M 166 124 Q 196 114 222 124',
-          sx: 166,
-          sy: 124,
-          ex: 222,
-          ey: 124
+          arcX: 62,
+          arcY: -18,
+          path: 'M 192 124 Q 214 102 238 112'
         }
       ]
     },
+    /* Component 3: Tomatensoep (Top-left + Bottom-right swooping arcs) */
     2: {
-      stageH: 300,
-      dishX: 0,
-      dishY: -48,
-      nodes: [
-        {
-          dx: -99,
-          dy: 86,
-          arcX: -74,
-          arcY: 32,
-          launchRot: 12,
-          rot: -3,
-          path: 'M 140 152 Q 114 166 104 192',
-          sx: 140,
-          sy: 152,
-          ex: 104,
-          ey: 192
-        },
-        {
-          dx: 99,
-          dy: 86,
-          arcX: 74,
-          arcY: 32,
-          launchRot: -12,
-          rot: 3,
-          path: 'M 214 152 Q 240 166 250 192',
-          sx: 214,
-          sy: 152,
-          ex: 250,
-          ey: 192
-        }
-      ]
-    },
-    3: {
       stageH: 344,
       dishX: 0,
-      dishY: -22,
+      dishY: 6,
       nodes: [
         {
-          dx: -121,
-          dy: -106,
-          arcX: -94,
-          arcY: -54,
-          launchRot: -14,
-          rot: -3.5,
-          path: 'M 126 115 Q 118 99 101 98',
-          sx: 126,
-          sy: 115,
-          ex: 101,
-          ey: 98
+          dx: -92,
+          dy: -108,
+          arcX: -72,
+          arcY: -76,
+          path: 'M 155 106 Q 150 76 126 68'
         },
         {
-          dx: 121,
-          dy: -106,
-          arcX: 94,
-          arcY: -54,
-          launchRot: 14,
-          rot: 3.5,
-          path: 'M 228 115 Q 236 99 253 98',
-          sx: 228,
-          sy: 115,
-          ex: 253,
-          ey: 98
-        },
-        {
-          dx: 0,
-          dy: 118,
-          arcX: 0,
-          arcY: 76,
-          launchRot: 8,
-          rot: 0,
-          path: 'M 177 212 L 177 235',
-          sx: 177,
-          sy: 212,
-          ex: 177,
-          ey: 235
+          dx: 92,
+          dy: 108,
+          arcX: 72,
+          arcY: 78,
+          path: 'M 195 250 Q 204 274 228 274'
         }
       ]
     },
+    /* Component 4: Vanillekwark (Top-left, Top-right, Bottom-right swooping arcs) */
+    3: {
+      stageH: 372,
+      dishX: 0,
+      dishY: 4,
+      nodes: [
+        {
+          dx: -104,
+          dy: -116,
+          arcX: -82,
+          arcY: -80,
+          path: 'M 152 119 Q 146 86 120 78'
+        },
+        {
+          dx: 104,
+          dy: -116,
+          arcX: 82,
+          arcY: -80,
+          path: 'M 202 119 Q 208 86 234 78'
+        },
+        {
+          dx: 88,
+          dy: 118,
+          arcX: 66,
+          arcY: 84,
+          path: 'M 194 261 Q 202 288 226 288'
+        }
+      ]
+    },
+    /* 4-ingredient balanced organic quad (Romige pompoensoep) */
     4: {
-      stageH: 348,
+      stageH: 380,
       dishX: 0,
       dishY: 0,
       nodes: [
         {
-          dx: -121,
-          dy: -108,
-          arcX: -92,
-          arcY: -58,
-          launchRot: -14,
-          rot: -3.5,
-          path: 'M 131 133 Q 120 112 101 106',
-          sx: 131,
-          sy: 133,
-          ex: 101,
-          ey: 106
+          dx: -104,
+          dy: -120,
+          arcX: -82,
+          arcY: -84,
+          path: 'M 148 122 Q 140 88 118 78'
         },
         {
-          dx: 121,
-          dy: -108,
-          arcX: 92,
-          arcY: -58,
-          launchRot: 14,
-          rot: 3.5,
-          path: 'M 223 133 Q 234 112 253 106',
-          sx: 223,
-          sy: 133,
-          ex: 253,
-          ey: 106
+          dx: 104,
+          dy: -120,
+          arcX: 82,
+          arcY: -84,
+          path: 'M 206 122 Q 214 88 236 78'
         },
         {
-          dx: -121,
-          dy: 116,
-          arcX: -92,
-          arcY: 62,
-          launchRot: 12,
-          rot: 2.5,
-          path: 'M 132 217 Q 121 238 101 246',
-          sx: 132,
-          sy: 217,
-          ex: 101,
-          ey: 246
+          dx: -104,
+          dy: 120,
+          arcX: -82,
+          arcY: 84,
+          path: 'M 148 258 Q 138 292 116 296'
         },
         {
-          dx: 121,
-          dy: 116,
-          arcX: 92,
-          arcY: 62,
-          launchRot: -12,
-          rot: -2.5,
-          path: 'M 222 217 Q 233 238 253 246',
-          sx: 222,
-          sy: 217,
-          ex: 253,
-          ey: 246
+          dx: 104,
+          dy: 120,
+          arcX: 82,
+          arcY: 84,
+          path: 'M 206 258 Q 216 292 238 296'
         }
       ]
     }
@@ -199,13 +142,12 @@
     return LAYOUTS[clamped];
   }
 
-  function getShortLabel(product) {
-    return product.listName.split('/')[0].trim();
+  function getIngredientLabel(ing, product) {
+    return ing.label || product.culinaryName || product.listName;
   }
 
-  function getProductImage(product, storeKey) {
-    const storeProd = product[storeKey] || product.ah;
-    return storeProd.explodeImage || storeProd.image;
+  function getCulinaryImage(product) {
+    return product.culinaryImage || (product.ah && product.ah.image) || '';
   }
 
   function renderDrawerCardHtml(recipe, productId, storeKey) {
@@ -218,7 +160,7 @@
     const aisleObj = global.AppData.AISLES.find((a) => a.id === product.aisle);
 
     return `
-      <div class="ingredient-drawer__card" role="region" aria-label="Productdetails ${storeProd.name}">
+      <div class="ingredient-drawer__card" role="region" aria-label="Supermarktproduct ${storeProd.name}">
         <div class="ingredient-drawer__top">
           <div class="ingredient-drawer__media">
             <img class="ingredient-drawer__img" src="${storeProd.image}" alt="${storeProd.name}" />
@@ -260,14 +202,14 @@
 
   function getCaptionText(state, recipe) {
     if (!state.plateExploded) {
-      return 'Tik op het bord om de ingrediënten open te vouwen';
+      return 'Tik op het bord om de ingrediënten te bekijken';
     }
     if (state.selectedIngredientId) {
-      return 'Tik op een ander product of naast het bord om te sluiten';
+      return 'Tik op een ander ingrediënt of naast het bord om te sluiten';
     }
     const count = recipe.ingredients.length;
     const label = count === 1 ? '1 ingrediënt' : `${count} ingrediënten`;
-    return `${label} uitgeklapt · Tik op een product voor details`;
+    return `${label} · Tik op een ingrediënt voor het winkelproduct`;
   }
 
   function renderExplodingPlate(state) {
@@ -283,86 +225,49 @@
     const count = visibleIngredients.length;
     const layout = getLayoutForCount(count);
 
-    const defsHtml = visibleIngredients
-      .map((ing, idx) => {
-        const geom = layout.nodes[idx];
-        return `
-          <mask id="callout-mask-${recipe.id}-${idx}">
-            <path
-              class="callout__mask-stroke"
-              style="--i: ${idx};"
-              d="${geom.path}"
-              pathLength="100"
-              fill="none"
-              stroke="#ffffff"
-              stroke-width="8"
-              stroke-linecap="round"
-            />
-          </mask>
-        `;
-      })
-      .join('');
-
-    const calloutsHtml = visibleIngredients
+    const arcsHtml = visibleIngredients
       .map((ing, idx) => {
         const geom = layout.nodes[idx];
         const isActive = activeIngId === ing.productId;
         return `
-          <g class="callout-group ${isActive ? 'is-active' : ''}" data-product-id="${ing.productId}" style="--i: ${idx};">
-            <path
-              class="callout__dashed"
-              d="${geom.path}"
-              fill="none"
-              stroke="#016599"
-              stroke-width="1.6"
-              stroke-dasharray="4 4"
-              stroke-linecap="round"
-              mask="url(#callout-mask-${recipe.id}-${idx})"
-            />
-            <path
-              class="callout__highlight"
-              d="${geom.path}"
-              pathLength="100"
-              fill="none"
-              stroke="#00476c"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <circle class="callout__dot callout__dot--start" cx="${geom.sx}" cy="${geom.sy}" r="3.5" fill="#ffffff" stroke="#016599" stroke-width="1.8" />
-            <circle class="callout__dot callout__dot--end" cx="${geom.ex}" cy="${geom.ey}" r="3.2" fill="#016599" />
-          </g>
+          <path
+            class="organic-arc ${isActive ? 'is-active' : ''}"
+            data-product-id="${ing.productId}"
+            style="--i: ${idx};"
+            d="${geom.path}"
+            pathLength="100"
+          />
         `;
       })
       .join('');
 
-    const nodesHtml = visibleIngredients
+    const itemsHtml = visibleIngredients
       .map((ing, idx) => {
         const product = global.AppData.PRODUCTS[ing.productId];
         if (!product) return '';
         const geom = layout.nodes[idx];
-        const storeProd = product[storeKey] || product.ah;
-        const imgSrc = getProductImage(product, storeKey);
-        const shortName = getShortLabel(product);
+        const label = getIngredientLabel(ing, product);
+        const imgSrc = getCulinaryImage(product);
         const isActive = activeIngId === ing.productId;
 
         return `
           <button
             type="button"
-            class="orbit-node ${isActive ? 'is-active' : ''}"
-            style="--i: ${idx}; --count: ${count}; --dx: ${geom.dx}px; --dy: ${geom.dy}px; --arc-x: ${geom.arcX}px; --arc-y: ${geom.arcY}px; --launch-rot: ${geom.launchRot}deg; --rot: ${geom.rot}deg;"
+            class="organic-item ${isActive ? 'is-active' : ''}"
+            style="--i: ${idx}; --count: ${count}; --dx: ${geom.dx}px; --dy: ${geom.dy}px; --arc-x: ${geom.arcX}px; --arc-y: ${geom.arcY}px;"
             data-action="inspect-ingredient"
             data-product-id="${ing.productId}"
             tabindex="${isExploded ? '0' : '-1'}"
-            aria-label="${storeProd.name} (${ing.amount})"
+            aria-label="${label}, ${ing.amount}"
             aria-pressed="${isActive}"
           >
-            <span class="orbit-node__float">
-              <span class="orbit-node__card">
-                <span class="orbit-node__qty">${ing.amount}</span>
-                <span class="orbit-node__img-wrap">
-                  <img class="orbit-node__img" src="${imgSrc}" alt="${storeProd.name}" />
-                </span>
-                <span class="orbit-node__label">${shortName}</span>
+            <span class="organic-item__float">
+              <span class="organic-item__visual">
+                <img class="organic-item__img" src="${imgSrc}" alt="${label}" />
+              </span>
+              <span class="organic-item__text">
+                <span class="organic-item__name">${label}</span>
+                <span class="organic-item__qty">${ing.amount}</span>
               </span>
             </span>
           </button>
@@ -409,16 +314,10 @@
           id="plate-stage"
           style="--stage-h: ${layout.stageH}px; --dish-x: ${layout.dishX}px; --dish-y: ${layout.dishY}px; --s: 1;"
         >
-          <div class="explode-stage__rings" aria-hidden="true">
-            <span class="explode-ring explode-ring--inner"></span>
-            <span class="explode-ring explode-ring--outer"></span>
-          </div>
-
           <span class="plate-pulse-ring" id="plate-pulse-ring" aria-hidden="true"></span>
 
-          <svg class="plate-callouts" viewBox="0 0 354 ${layout.stageH}" aria-hidden="true" focusable="false">
-            <defs>${defsHtml}</defs>
-            ${calloutsHtml}
+          <svg class="organic-arcs" viewBox="0 0 354 ${layout.stageH}" aria-hidden="true" focusable="false">
+            ${arcsHtml}
           </svg>
 
           <button
@@ -436,11 +335,11 @@
                 alt="${recipe.title}"
               />
             </span>
-            <span class="plate-medallion__cta">Tik om uit te klappen</span>
+            <span class="plate-medallion__cta">Tik op het bord</span>
           </button>
 
           <div class="orbit-layer" id="orbit-layer" aria-hidden="${!isExploded}">
-            ${nodesHtml}
+            ${itemsHtml}
           </div>
         </div>
 
@@ -486,7 +385,6 @@
     const ring = root.querySelector('#plate-pulse-ring');
     if (!ring || prefersReducedMotion()) return;
     ring.classList.remove('is-firing');
-    /* Force reflow so repeated taps re-trigger the pulse ring cleanly */
     void ring.offsetWidth;
     ring.classList.add('is-firing');
   }
@@ -496,7 +394,7 @@
     if (orbitLayer) {
       orbitLayer.setAttribute('aria-hidden', String(!interactive));
     }
-    root.querySelectorAll('.orbit-node').forEach((btn) => {
+    root.querySelectorAll('.organic-item').forEach((btn) => {
       btn.setAttribute('tabindex', interactive ? '0' : '-1');
     });
   }
@@ -534,15 +432,15 @@
       stage.classList.toggle('has-spotlight', Boolean(activeId));
     }
 
-    root.querySelectorAll('.orbit-node').forEach((node) => {
+    root.querySelectorAll('.organic-item').forEach((node) => {
       const isMatch = Boolean(activeId) && node.dataset.productId === activeId;
       node.classList.toggle('is-active', isMatch);
       node.setAttribute('aria-pressed', String(isMatch));
     });
 
-    root.querySelectorAll('.callout-group').forEach((grp) => {
-      const isMatch = Boolean(activeId) && grp.dataset.productId === activeId;
-      grp.classList.toggle('is-active', isMatch);
+    root.querySelectorAll('.organic-arc').forEach((arc) => {
+      const isMatch = Boolean(activeId) && arc.dataset.productId === activeId;
+      arc.classList.toggle('is-active', isMatch);
     });
 
     if (drawer && drawerContent) {
@@ -562,24 +460,6 @@
 
   function syncStoreDOM(root, state, recipe) {
     const storeKey = state.selectedStore || 'ah';
-    root.querySelectorAll('.orbit-node').forEach((node) => {
-      const pid = node.dataset.productId;
-      const product = global.AppData.PRODUCTS[pid];
-      if (!product) return;
-      const storeProd = product[storeKey] || product.ah;
-      const img = node.querySelector('.orbit-node__img');
-      if (img) {
-        img.classList.add('is-swapping');
-        window.setTimeout(() => {
-          img.src = getProductImage(product, storeKey);
-          img.alt = storeProd.name;
-          img.classList.remove('is-swapping');
-        }, 120);
-      }
-      const ingItem = recipe.ingredients.find((i) => i.productId === pid);
-      node.setAttribute('aria-label', `${storeProd.name} (${ingItem ? ingItem.amount : ''})`);
-    });
-
     if (state.selectedIngredientId) {
       const drawerContent = root.querySelector('#ingredient-drawer-content');
       if (drawerContent) {
@@ -593,7 +473,7 @@
     if (!stage) return;
     const recipe = global.AppData.getRecipeById(state.selectedRecipeId);
 
-    /* 1. Explode transition (Beat 1 Anticipation -> Beat 2+3 Burst + Callouts) */
+    /* 1. Anticipation -> Curved Arcs & Floating Ingredients Bloom */
     if (!prev.plateExploded && state.plateExploded) {
       clearAllTimers();
       stage.classList.remove('is-reassembling');
@@ -611,11 +491,11 @@
           stage.classList.add('is-exploded');
           setNodesInteractive(root, true);
           updateControlsCopy(root, state, recipe);
-        }, 120);
+        }, 110);
       }
     }
 
-    /* 2. Reassemble transition (Beat 5 reverse pull-in) */
+    /* 2. Reassemble back into warm woven ceramic bowl */
     if (prev.plateExploded && !state.plateExploded) {
       clearAllTimers();
       stage.classList.remove('is-anticipating', 'has-spotlight', 'is-exploded');
@@ -625,7 +505,7 @@
       const drawer = root.querySelector('#ingredient-drawer');
       if (drawer) drawer.classList.remove('is-open');
 
-      root.querySelectorAll('.orbit-node.is-active, .callout-group.is-active').forEach((el) => {
+      root.querySelectorAll('.organic-item.is-active, .organic-arc.is-active').forEach((el) => {
         el.classList.remove('is-active');
       });
 
@@ -634,7 +514,7 @@
         reassembleTimer = window.setTimeout(() => {
           reassembleTimer = null;
           stage.classList.remove('is-reassembling');
-        }, 440);
+        }, 420);
       }
     }
 
@@ -643,12 +523,12 @@
       syncSpotlightDOM(root, state, recipe);
     }
 
-    /* 4. Store switch (AH <-> Jumbo live morph) */
+    /* 4. Store switch inside inline supermarket drawer */
     if (prev.selectedStore !== state.selectedStore) {
       syncStoreDOM(root, state, recipe);
     }
 
-    /* 5. Add-to-shopping CTA button sync */
+    /* 5. Add-to-shopping button sync */
     if (prev.shoppingCount !== state.shoppingMealIds.length) {
       const addBtn = root.querySelector('#plate-add-btn');
       if (addBtn) {
@@ -687,9 +567,9 @@
     };
     document.addEventListener('keydown', keydownHandler);
 
-    /* Auto-trigger the full burst animation right after the user taps a meal */
+    /* Poised assembled bowl for 200ms, then smoothly blooms open */
     if (!state.plateExploded) {
-      const delay = prefersReducedMotion() ? 40 : 180;
+      const delay = prefersReducedMotion() ? 40 : 200;
       autoExplodeTimer = window.setTimeout(() => {
         autoExplodeTimer = null;
         const st = global.AppState.getState();
@@ -716,7 +596,6 @@
     container.addEventListener('click', (e) => {
       const target = e.target.closest('[data-action]');
 
-      /* Tap empty stage area to dismiss spotlight without collapsing plate */
       if (!target) {
         const st = global.AppState.getState();
         if (
