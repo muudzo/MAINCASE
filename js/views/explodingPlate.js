@@ -102,6 +102,7 @@
 
   let activeAnimations = [];
   let finishTimer = null;
+  let autoExplodeTimer = null;
   let resizeObserver = null;
   let keydownHandler = null;
 
@@ -117,6 +118,10 @@
     if (finishTimer) {
       clearTimeout(finishTimer);
       finishTimer = null;
+    }
+    if (autoExplodeTimer) {
+      clearTimeout(autoExplodeTimer);
+      autoExplodeTimer = null;
     }
     activeAnimations.forEach((anim) => {
       try {
@@ -891,7 +896,7 @@
     }
   }
 
-  function mount(root) {
+  function mount(root, state) {
     cleanup();
     const stage = root.querySelector('#plate-stage');
     if (stage) {
@@ -915,6 +920,18 @@
       }
     };
     document.addEventListener('keydown', keydownHandler);
+
+    /* Hold intact bowl for 550ms so the user clearly sees it whole, then auto-explode with full punchy physics */
+    if (!state || !state.plateExploded) {
+      const delay = prefersReducedMotion() ? 120 : 550;
+      autoExplodeTimer = window.setTimeout(() => {
+        autoExplodeTimer = null;
+        const st = global.AppState.getState();
+        if (st.screen === 'exploding-plate' && !st.plateExploded) {
+          global.AppState.setState({ plateExploded: true });
+        }
+      }, delay);
+    }
   }
 
   function cleanup() {
