@@ -716,6 +716,9 @@
 
     const drawer = root.querySelector('#ingredient-drawer');
     if (drawer) drawer.classList.remove('is-open');
+    if (root && typeof root.scrollTo === 'function' && root.scrollTop > 0) {
+      root.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     root.querySelectorAll('.organic-item.is-active, .organic-arc.is-active').forEach((el) => {
       el.classList.remove('is-active');
     });
