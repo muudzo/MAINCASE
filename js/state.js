@@ -164,6 +164,16 @@
     return ids;
   }
 
+  function resetAll() {
+    Object.assign(state, DEFAULT_STATE, {
+      history: [],
+      shoppingMealIds: [],
+      checkedProductIds: [],
+      completedCookSteps: {}
+    });
+    notify();
+  }
+
   global.AppState = {
     getState,
     setState,
@@ -175,6 +185,7 @@
     loadDefaultDayMeals,
     toggleProductChecked,
     toggleCookStep,
-    getAggregatedProductIds
+    getAggregatedProductIds,
+    resetAll
   };
 })(window);
