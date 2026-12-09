@@ -208,10 +208,13 @@
   }
 
   function getCaptionText(state) {
-    if (state.plateExploded && state.selectedIngredientId) {
-      return 'Klik op een ander ingrediënt of naast het bord om te sluiten';
+    if (!state.plateExploded) {
+      return '';
     }
-    return 'Klik op mij';
+    if (state.selectedIngredientId) {
+      return 'Tik op een ander ingrediënt of naast het bord om te sluiten';
+    }
+    return 'Tik op een ingrediënt voor het winkelproduct';
   }
 
   function renderExplodingPlate(state) {
@@ -355,7 +358,6 @@
               />
             </span>
             <img class="plate-medallion__mat" src="assets/images/woven-mat-ring.png" alt="" aria-hidden="true" />
-            <span class="plate-medallion__cta">Klik op mij</span>
           </button>
 
           <div class="orbit-layer" id="orbit-layer" aria-hidden="${!isExploded}">

@@ -322,37 +322,6 @@
   object-fit: cover;
 }
 
-/* Inviting Tap CTA Pill below intact bowl */
-.plate-medallion__cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  position: absolute;
-  left: 50%;
-  bottom: -18px;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  background: var(--color-primary);
-  color: var(--color-white);
-  font-size: 12.5px;
-  font-weight: 700;
-  padding: 6px 14px;
-  border-radius: 999px;
-  box-shadow: 0 8px 18px rgba(0, 71, 108, 0.3);
-  transition: opacity 180ms ease, transform 200ms var(--ease-spring);
-}
-
-.explode-stage:not(.is-exploded):not(.is-animating) .plate-medallion__cta {
-  animation: ctaNudge 2.2s ease-in-out infinite;
-}
-
-.explode-stage.is-exploded .plate-medallion__cta,
-.explode-stage.is-animating .plate-medallion__cta {
-  opacity: 0;
-  transform: translateX(-50%) scale(0.6);
-  pointer-events: none;
-}
-
 /* ==========================================================================
    BORDERLESS FLOATING CULINARY INGREDIENTS + #DBE9F1 HIGHLIGHTED LABELS
    ========================================================================== */
@@ -660,15 +629,6 @@
   }
 }
 
-@keyframes ctaNudge {
-  0%, 100% {
-    transform: translateX(-50%) scale(1);
-  }
-  50% {
-    transform: translateX(-50%) scale(1.06);
-  }
-}
-
 @keyframes organicIdle {
   0%, 100% {
     transform: translate3d(0, 0, 0);
@@ -683,7 +643,6 @@
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .plate-tap-sonar,
-  .plate-medallion__cta,
   .organic-item__float {
     animation: none !important;
   }
