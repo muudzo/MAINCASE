@@ -317,7 +317,7 @@
         </div>
 
         <header class="plate-header">
-          <p class="plate-header__eyebrow">${moment.label}- ${phase.shortLabel}</p>
+          <p class="plate-header__eyebrow">${moment.label} – ${phase.shortLabel}</p>
           <h1 class="plate-header__title">${recipe.title}</h1>
           <div class="plate-header__meta">
             <p class="plate-header__desc">${recipe.description}</p>

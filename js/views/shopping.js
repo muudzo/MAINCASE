@@ -54,13 +54,19 @@
           const moment = global.AppData.getMomentById(meal.moment);
           return `
             <div class="shopping-meal-card">
-              <div class="shopping-meal-card__thumb">
+              <button
+                type="button"
+                class="shopping-meal-card__thumb"
+                data-action="open-meal-plate"
+                data-recipe-id="${meal.id}"
+                aria-label="Open ${meal.title}"
+              >
                 <img
                   class="shopping-meal-card__img ${meal.rotateImage ? 'img-rotate-90--thumb' : ''}"
                   src="${meal.image}"
                   alt="${meal.title}"
                 />
-              </div>
+              </button>
               <button
                 type="button"
                 class="shopping-meal-card__body"
@@ -92,6 +98,9 @@
       `;
     } else {
       const productIds = global.AppState.getAggregatedProductIds();
+      const summedAmounts = global.AppState.getAggregatedIngredientAmounts
+        ? global.AppState.getAggregatedIngredientAmounts()
+        : {};
       const groupsHtml = global.AppData.AISLES.map((aisle) => {
         const items = productIds
           .map((pid) => global.AppData.PRODUCTS[pid])
@@ -104,7 +113,7 @@
             (prod) => `
               <li class="ingredient-line">
                 <span>${prod.listName}</span>
-                <span class="ingredient-line__qty">${prod.listQty}</span>
+                <span class="ingredient-line__qty">${summedAmounts[prod.id] || prod.listQty}</span>
               </li>
             `
           )

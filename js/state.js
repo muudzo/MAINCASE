@@ -164,6 +164,53 @@
     return ids;
   }
 
+  function getAggregatedIngredientAmounts() {
+    const map = new Map();
+    state.shoppingMealIds.forEach((mealId) => {
+      const recipe = global.AppData.getRecipeById(mealId);
+      if (!recipe) return;
+      recipe.ingredients.forEach((ing) => {
+        if (!map.has(ing.productId)) {
+          map.set(ing.productId, []);
+        }
+        map.get(ing.productId).push(String(ing.amount || '').trim());
+      });
+    });
+
+    const formatted = {};
+    map.forEach((amounts, pid) => {
+      const unitTotals = new Map();
+      const extras = [];
+      amounts.forEach((raw) => {
+        const match = raw.match(/^(\d+(?:[.,]\d+)?)\s*(.+)$/);
+        if (match) {
+          const val = parseFloat(match[1].replace(',', '.'));
+          const unitKey = match[2].trim().toLowerCase();
+          unitTotals.set(unitKey, (unitTotals.get(unitKey) || 0) + val);
+        } else if (raw) {
+          extras.push(raw);
+        }
+      });
+
+      const parts = [];
+      unitTotals.forEach((total, unit) => {
+        const displayVal = Number.isInteger(total) ? String(total) : String(total).replace('.', ',');
+        const labelUnit =
+          unit === 'stuk' && total > 1
+            ? 'stuks'
+            : unit === 'blokje' && total > 1
+              ? 'blokjes'
+              : unit === 'druppel' && total > 1
+                ? 'druppels'
+                : unit;
+        parts.push(`${displayVal} ${labelUnit}`);
+      });
+      parts.push(...extras);
+      formatted[pid] = parts.join(' + ');
+    });
+    return formatted;
+  }
+
   function resetAll() {
     Object.assign(state, DEFAULT_STATE, {
       history: [],
@@ -186,6 +233,7 @@
     toggleProductChecked,
     toggleCookStep,
     getAggregatedProductIds,
+    getAggregatedIngredientAmounts,
     resetAll
   };
 })(window);
