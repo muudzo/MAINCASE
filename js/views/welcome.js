@@ -96,7 +96,7 @@
         const st = global.AppState.getState();
         const chosenPhaseId = st.pendingPhaseId || st.phaseId;
         const chosenPhase = global.AppData.getPhaseById(chosenPhaseId);
-        const featured = global.AppData.getFeaturedRecipe(chosenPhaseId, st.activeMealMoment);
+        const featured = global.AppData.getFeaturedRecipe(chosenPhaseId, st.activeProteinTier || 'all');
         global.AppState.navigate('recipes', {
           phaseId: chosenPhaseId,
           selectedRecipeId: featured.id

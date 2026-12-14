@@ -1,30 +1,42 @@
-/* Reactive State Store with localStorage persistence */
+/* Reactive State Store with localStorage persistence & Remote Household Hooks */
 
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'exploding_plate_state_v2';
+  const STORAGE_KEY = 'exploding_plate_state_exp_v1';
 
   const DEFAULT_STATE = {
     screen: 'welcome',
     history: [],
     phaseId: 'fase-1',
     pendingPhaseId: 'fase-1',
-    activeMealMoment: 'ontbijt',
-    selectedRecipeId: 'vanillekwark',
-    otherRecipesFilter: 'recommended', // 'recommended' | 'all'
+    activeProteinTier: 'all', // 'all' | 'hoog' | 'gemiddeld' | 'licht'
+    selectedRecipeId: 'drinkyoghurt',
+    otherRecipesFilter: 'all', // 'all' | 'hoog' | 'gemiddeld' | 'licht'
+    dismissedRecipeIds: [], // recipes removed one at a time from swipe deck
+    swipeHistory: [], // [{ type: 'dismiss' | 'like', recipeId }]
+    customProteinGoal: null, // null = smart phase default
     plateExploded: false,
     selectedIngredientId: null,
-    shoppingMealIds: [], // starts empty like Booschaapen sectie (247:1117); users can add meals or load sample day
-    shoppingViewMode: 'meals', // 'meals' (244:453) | 'ingredients' (247:1016)
-    selectedStore: 'ah', // 'ah' (244:505) | 'jumbo' (272:635)
-    storeCompactMode: false, // toggle matching 272:812 compact Jumbo cards
+    shoppingMealIds: [],
+    shoppingViewMode: 'meals', // 'meals' | 'ingredients'
+    selectedStore: 'ah', // 'ah' | 'jumbo'
+    storeCompactMode: false,
     checkedProductIds: [],
+    customHouseholdItems: [], // [{ id, name, qty, addedBy, checked }]
+    household: {
+      code: '',
+      memberName: 'Ik',
+      panelOpen: false,
+      syncStatus: 'idle', // 'idle' | 'syncing' | 'synced' | 'local' | 'error'
+      lastSyncedAt: null,
+      lastUpdatedBy: ''
+    },
     activeCookingRecipeId: null,
-    cookingMode: 'list', // 'list' (Wat gaan we koken?) | 'steps' (Step by step)
+    cookingMode: 'list',
     cookingStepIndex: 0,
     cookedRecipeIds: [],
-    completedCookSteps: {} // { [recipeId]: [stepIndex, ...] }
+    completedCookSteps: {}
   };
 
   function loadPersisted() {
@@ -42,13 +54,24 @@
     try {
       const toSave = {
         phaseId: state.phaseId,
-        activeMealMoment: state.activeMealMoment,
+        activeProteinTier: state.activeProteinTier,
         selectedRecipeId: state.selectedRecipeId,
+        dismissedRecipeIds: state.dismissedRecipeIds,
+        customProteinGoal: state.customProteinGoal,
         shoppingMealIds: state.shoppingMealIds,
         shoppingViewMode: state.shoppingViewMode,
         selectedStore: state.selectedStore,
         storeCompactMode: state.storeCompactMode,
         checkedProductIds: state.checkedProductIds,
+        customHouseholdItems: state.customHouseholdItems,
+        household: {
+          code: (state.household && state.household.code) || '',
+          memberName: (state.household && state.household.memberName) || 'Ik',
+          panelOpen: false,
+          syncStatus: (state.household && state.household.code) ? 'synced' : 'idle',
+          lastSyncedAt: (state.household && state.household.lastSyncedAt) || null,
+          lastUpdatedBy: (state.household && state.household.lastUpdatedBy) || ''
+        },
         activeCookingRecipeId: state.activeCookingRecipeId,
         cookedRecipeIds: state.cookedRecipeIds,
         completedCookSteps: state.completedCookSteps
@@ -63,14 +86,22 @@
   const state = Object.assign({}, DEFAULT_STATE, persisted, {
     screen: 'welcome',
     history: [],
-    pendingPhaseId: persisted.phaseId || DEFAULT_STATE.phaseId
+    pendingPhaseId: persisted.phaseId || DEFAULT_STATE.phaseId,
+    swipeHistory: [],
+    household: Object.assign({}, DEFAULT_STATE.household, persisted.household || {}, {
+      panelOpen: false
+    })
   });
 
   const listeners = new Set();
+  const grocerySyncListeners = new Set();
 
-  function notify() {
+  function notify(options) {
     savePersisted(state);
     listeners.forEach((fn) => fn(state));
+    if (options && options.syncHousehold) {
+      grocerySyncListeners.forEach((fn) => fn(state));
+    }
   }
 
   function subscribe(fn) {
@@ -78,12 +109,22 @@
     return () => listeners.delete(fn);
   }
 
+  function subscribeGroceryMutations(fn) {
+    grocerySyncListeners.add(fn);
+    return () => grocerySyncListeners.delete(fn);
+  }
+
   function getState() {
     return state;
   }
 
-  function setState(patch) {
+  function setState(patch, options) {
     Object.assign(state, patch);
+    notify(options);
+  }
+
+  function updateHouseholdMeta(patch) {
+    state.household = Object.assign({}, state.household, patch);
     notify();
   }
 
@@ -104,10 +145,68 @@
     notify();
   }
 
+  /* Swipe Deck Actions */
+  function getActiveSwipeDeck(phaseId, tierId) {
+    const pId = phaseId || state.phaseId;
+    const tId = tierId || state.activeProteinTier || 'all';
+    const allMatching = global.AppData.getRecipesForPhaseAndProtein(pId, tId);
+    const dismissed = new Set(state.dismissedRecipeIds || []);
+    return allMatching.filter((r) => !dismissed.has(r.id));
+  }
+
+  function dismissRecipe(recipeId) {
+    if (!recipeId) return;
+    if (!state.dismissedRecipeIds.includes(recipeId)) {
+      state.dismissedRecipeIds = state.dismissedRecipeIds.concat(recipeId);
+    }
+    state.swipeHistory = state.swipeHistory.slice(-20).concat({ type: 'dismiss', recipeId });
+    notify();
+  }
+
+  function likeSwipeRecipe(recipeId) {
+    if (!recipeId) return false;
+    const wasAlreadyAdded = state.shoppingMealIds.includes(recipeId);
+    if (!wasAlreadyAdded) {
+      state.shoppingMealIds = state.shoppingMealIds.concat(recipeId);
+    }
+    if (!state.dismissedRecipeIds.includes(recipeId)) {
+      state.dismissedRecipeIds = state.dismissedRecipeIds.concat(recipeId);
+    }
+    state.swipeHistory = state.swipeHistory.slice(-20).concat({
+      type: 'like',
+      recipeId,
+      wasAlreadyAdded
+    });
+    notify({ syncHousehold: !wasAlreadyAdded });
+    return !wasAlreadyAdded;
+  }
+
+  function undoLastSwipe() {
+    const last = state.swipeHistory.pop();
+    if (!last) return null;
+    state.dismissedRecipeIds = state.dismissedRecipeIds.filter((id) => id !== last.recipeId);
+    let removedFromShopping = false;
+    if (last.type === 'like' && !last.wasAlreadyAdded) {
+      state.shoppingMealIds = state.shoppingMealIds.filter((id) => id !== last.recipeId);
+      removedFromShopping = true;
+    }
+    notify({ syncHousehold: removedFromShopping });
+    return last;
+  }
+
+  function restoreDismissedRecipes(phaseId) {
+    const targetPhase = phaseId || state.phaseId;
+    const phaseIds = new Set(global.AppData.getRecipesForPhase(targetPhase).map((r) => r.id));
+    state.dismissedRecipeIds = state.dismissedRecipeIds.filter((id) => !phaseIds.has(id));
+    state.swipeHistory = [];
+    notify();
+  }
+
+  /* Shopping & Household Actions */
   function addMealToShopping(recipeId) {
     if (!state.shoppingMealIds.includes(recipeId)) {
       state.shoppingMealIds = state.shoppingMealIds.concat(recipeId);
-      notify();
+      notify({ syncHousehold: true });
       return true;
     }
     return false;
@@ -115,21 +214,18 @@
 
   function removeMealFromShopping(recipeId) {
     state.shoppingMealIds = state.shoppingMealIds.filter((id) => id !== recipeId);
-    notify();
+    notify({ syncHousehold: true });
   }
 
   function loadDefaultDayMeals() {
     const phaseRecipes = global.AppData.getRecipesForPhase(state.phaseId);
-    const moments = ['ontbijt', 'lunch', 'avondeten', 'tussendoor'];
-    const ids = moments
-      .map((m) => {
-        const match = phaseRecipes.find((r) => r.moment === m && r.recommended) || phaseRecipes.find((r) => r.moment === m);
-        return match ? match.id : null;
-      })
-      .filter(Boolean);
-    state.shoppingMealIds = ids;
+    const hoog = phaseRecipes.filter((r) => r.proteinTier === 'hoog').slice(0, 2);
+    const mid = phaseRecipes.filter((r) => r.proteinTier === 'gemiddeld').slice(0, 1);
+    const licht = phaseRecipes.filter((r) => r.proteinTier === 'licht').slice(0, 1);
+    const chosen = [...hoog, ...mid, ...licht].map((r) => r.id);
+    state.shoppingMealIds = chosen.length ? chosen : phaseRecipes.slice(0, 4).map((r) => r.id);
     state.checkedProductIds = [];
-    notify();
+    notify({ syncHousehold: true });
   }
 
   function toggleProductChecked(productId) {
@@ -138,7 +234,57 @@
     } else {
       state.checkedProductIds = state.checkedProductIds.concat(productId);
     }
-    notify();
+    notify({ syncHousehold: true });
+  }
+
+  function addCustomHouseholdItem(name, qty) {
+    const cleanName = String(name || '').trim();
+    if (!cleanName) return false;
+    const item = {
+      id: `item_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      name: cleanName.slice(0, 60),
+      qty: String(qty || '').trim().slice(0, 24),
+      addedBy: (state.household && state.household.memberName) || 'Ik',
+      checked: false
+    };
+    state.customHouseholdItems = state.customHouseholdItems.concat(item);
+    notify({ syncHousehold: true });
+    return true;
+  }
+
+  function toggleCustomHouseholdItem(itemId) {
+    state.customHouseholdItems = state.customHouseholdItems.map((it) =>
+      it.id === itemId ? Object.assign({}, it, { checked: !it.checked }) : it
+    );
+    notify({ syncHousehold: true });
+  }
+
+  function removeCustomHouseholdItem(itemId) {
+    state.customHouseholdItems = state.customHouseholdItems.filter((it) => it.id !== itemId);
+    notify({ syncHousehold: true });
+  }
+
+  function applyRemoteHouseholdSnapshot(snapshot, mode) {
+    if (!snapshot || typeof snapshot !== 'object') return;
+    if (Array.isArray(snapshot.shoppingMealIds)) {
+      state.shoppingMealIds = snapshot.shoppingMealIds;
+    }
+    if (Array.isArray(snapshot.checkedProductIds)) {
+      state.checkedProductIds = snapshot.checkedProductIds;
+    }
+    if (Array.isArray(snapshot.customHouseholdItems)) {
+      state.customHouseholdItems = snapshot.customHouseholdItems;
+    }
+    if (snapshot.selectedStore === 'ah' || snapshot.selectedStore === 'jumbo') {
+      state.selectedStore = snapshot.selectedStore;
+    }
+    state.household = Object.assign({}, state.household, {
+      code: snapshot.code || state.household.code,
+      syncStatus: mode === 'local' ? 'local' : 'synced',
+      lastSyncedAt: snapshot.updatedAt || new Date().toISOString(),
+      lastUpdatedBy: snapshot.updatedBy || state.household.lastUpdatedBy || ''
+    });
+    notify(); // deliberately no syncHousehold flag to avoid push loop
   }
 
   function toggleCookStep(recipeId, stepIndex) {
@@ -225,10 +371,14 @@
   function resetAll() {
     Object.assign(state, DEFAULT_STATE, {
       history: [],
+      dismissedRecipeIds: [],
+      swipeHistory: [],
       shoppingMealIds: [],
       checkedProductIds: [],
+      customHouseholdItems: [],
       cookedRecipeIds: [],
-      completedCookSteps: {}
+      completedCookSteps: {},
+      household: Object.assign({}, DEFAULT_STATE.household)
     });
     notify();
   }
@@ -236,13 +386,24 @@
   global.AppState = {
     getState,
     setState,
+    updateHouseholdMeta,
     subscribe,
+    subscribeGroceryMutations,
     navigate,
     goBack,
+    getActiveSwipeDeck,
+    dismissRecipe,
+    likeSwipeRecipe,
+    undoLastSwipe,
+    restoreDismissedRecipes,
     addMealToShopping,
     removeMealFromShopping,
     loadDefaultDayMeals,
     toggleProductChecked,
+    addCustomHouseholdItem,
+    toggleCustomHouseholdItem,
+    removeCustomHouseholdItem,
+    applyRemoteHouseholdSnapshot,
     toggleCookStep,
     markRecipeCooked,
     getAggregatedProductIds,

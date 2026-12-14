@@ -8,16 +8,11 @@
       return state.shoppingMealIds;
     }
     const phaseRecipes = global.AppData.getRecipesForPhase(state.phaseId);
-    const preferredMoments = ['ontbijt', 'lunch', 'avondeten'];
-    const ids = preferredMoments
-      .map((m) => {
-        const match =
-          phaseRecipes.find((r) => r.moment === m && r.recommended) ||
-          phaseRecipes.find((r) => r.moment === m);
-        return match ? match.id : null;
-      })
-      .filter(Boolean);
-    return ids.length ? ids : phaseRecipes.slice(0, 3).map((r) => r.id);
+    return phaseRecipes
+      .slice()
+      .sort((a, b) => ((b.nutrition && b.nutrition.protein) || 0) - ((a.nutrition && a.nutrition.protein) || 0))
+      .slice(0, 3)
+      .map((r) => r.id);
   }
 
   function getStructuredSteps(recipe) {
@@ -61,7 +56,8 @@
       .map((id) => {
         const recipe = global.AppData.getRecipeById(id);
         if (!recipe) return '';
-        const moment = global.AppData.getMomentById(recipe.moment);
+        const tier = global.AppData.getProteinTierById(recipe.proteinTier);
+        const n = recipe.nutrition || { kcal: 0, protein: 0 };
         const isCooked = cookedIds.includes(recipe.id);
 
         return `
@@ -84,7 +80,7 @@
                 <h2 class="cook-meal-card__title">${recipe.title}</h2>
                 ${isCooked ? '<span class="cook-meal-card__done">✓ Klaar</span>' : ''}
               </div>
-              <p class="cook-meal-card__moment">${moment.label}</p>
+              <p class="cook-meal-card__moment">${tier.badge} · ${n.protein} g eiwit · ${n.kcal} kcal</p>
               <button
                 type="button"
                 class="cook-meal-card__cta"

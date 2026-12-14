@@ -167,6 +167,11 @@
         global.AppViews.explodingPlate.cleanup();
       }
     }
+    if (lastScreen === 'recipes' && state.screen !== 'recipes') {
+      if (global.AppViews.recipes.cleanup) {
+        global.AppViews.recipes.cleanup();
+      }
+    }
 
     const screenChanged = lastScreen !== state.screen;
     mainEl.innerHTML = renderScreenHtml(state);
@@ -179,6 +184,8 @@
 
     if (state.screen === 'exploding-plate' && global.AppViews.explodingPlate.mount) {
       global.AppViews.explodingPlate.mount(mainEl, state);
+    } else if (state.screen === 'recipes' && global.AppViews.recipes.mount) {
+      global.AppViews.recipes.mount(mainEl, state);
     }
 
     lastScreen = state.screen;
@@ -220,6 +227,9 @@
 
     global.AppState.subscribe(render);
     render(global.AppState.getState());
+    if (global.HouseholdSync && global.HouseholdSync.init) {
+      global.HouseholdSync.init();
+    }
     preloadAppImages();
   }
 

@@ -165,6 +165,7 @@
 
     const storeProd = product[storeKey] || product.ah;
     const aisleObj = global.AppData.AISLES.find((a) => a.id === product.aisle);
+    const ingNutr = global.AppData.getIngredientNutrition(productId, ingItem.amount);
 
     return `
       <div class="ingredient-drawer__card" role="region" aria-label="Supermarktproduct ${storeProd.name}">
@@ -179,6 +180,12 @@
             </p>
           </div>
           <span class="ingredient-drawer__amount">${ingItem.amount}</span>
+        </div>
+        <div class="ingredient-drawer__nutrition" aria-label="Berekende voedingswaarde voor dit ingrediënt">
+          <span class="ingredient-drawer__nutr-label">Voor jouw portie (${ingItem.amount}):</span>
+          <span class="ingredient-drawer__nutr-vals">
+            <strong>${ingNutr.protein} g eiwit</strong> · ${ingNutr.kcal} kcal · ${ingNutr.carbs} g koolh.
+          </span>
         </div>
         <div class="ingredient-drawer__footer">
           <span class="ingredient-drawer__store-label">Supermarktproduct:</span>
@@ -220,7 +227,9 @@
   function renderExplodingPlate(state) {
     const recipe = global.AppData.getRecipeById(state.selectedRecipeId);
     const phase = global.AppData.getPhaseById(recipe.phaseId);
-    const moment = global.AppData.getMomentById(recipe.moment);
+    const tier = global.AppData.getProteinTierById(recipe.proteinTier);
+    const insight = global.AppData.getRecipeEasyInsight(recipe, state.phaseId);
+    const nutr = recipe.nutrition || { kcal: 0, protein: 0, carbs: 0, fat: 0 };
     const storeKey = state.selectedStore || 'ah';
     const isAdded = state.shoppingMealIds.includes(recipe.id);
     const isExploded = Boolean(state.plateExploded);
@@ -317,7 +326,10 @@
         </div>
 
         <header class="plate-header">
-          <p class="plate-header__eyebrow">${moment.label} – ${phase.shortLabel}</p>
+          <div class="plate-header__eyebrow-row">
+            <p class="plate-header__eyebrow">${tier.badge} – ${phase.shortLabel}</p>
+            ${recipe.source ? `<span class="plate-source-badge">📖 ${recipe.source}</span>` : ''}
+          </div>
           <h1 class="plate-header__title">${recipe.title}</h1>
           <div class="plate-header__meta">
             <p class="plate-header__desc">${recipe.description}</p>
@@ -371,6 +383,42 @@
           <div class="ingredient-drawer__inner" id="ingredient-drawer-content">
             ${activeIngId ? renderDrawerCardHtml(recipe, activeIngId, storeKey) : ''}
           </div>
+        </div>
+
+        <div class="plate-nutrition-card" aria-label="Voedingswaarde per portie">
+          <div class="plate-nutrition-card__top">
+            <div>
+              <span class="plate-nutrition-card__eyebrow">Makkelijk uitgerekend · 1 portie</span>
+              <h2 class="plate-nutrition-card__headline">${nutr.protein} g eiwit · ${nutr.kcal} kcal</h2>
+            </div>
+            <span class="plate-nutrition-card__pct">${insight.proteinGoalPct}% dagdoel</span>
+          </div>
+
+          <div class="macro-bar" aria-hidden="true">
+            <span class="macro-bar__seg macro-bar__seg--protein" style="width: ${insight.shares.proteinPct}%;"></span>
+            <span class="macro-bar__seg macro-bar__seg--carbs" style="width: ${insight.shares.carbsPct}%;"></span>
+            <span class="macro-bar__seg macro-bar__seg--fat" style="width: ${insight.shares.fatPct}%;"></span>
+          </div>
+
+          <div class="plate-nutrition-grid">
+            <div class="plate-nutr-pill plate-nutr-pill--protein">
+              <span class="plate-nutr-pill__val">${nutr.protein} g</span>
+              <span class="plate-nutr-pill__name">Eiwit</span>
+              <span class="plate-nutr-pill__why">Herstel</span>
+            </div>
+            <div class="plate-nutr-pill plate-nutr-pill--carbs">
+              <span class="plate-nutr-pill__val">${nutr.carbs} g</span>
+              <span class="plate-nutr-pill__name">Koolh.</span>
+              <span class="plate-nutr-pill__why">Energie</span>
+            </div>
+            <div class="plate-nutr-pill plate-nutr-pill--fat">
+              <span class="plate-nutr-pill__val">${nutr.fat} g</span>
+              <span class="plate-nutr-pill__name">Vet</span>
+              <span class="plate-nutr-pill__why">Verzadiging</span>
+            </div>
+          </div>
+
+          ${insight.easyNote ? `<p class="plate-nutrition-card__note">${insight.easyNote}</p>` : ''}
         </div>
 
         <div class="plate__actions">
