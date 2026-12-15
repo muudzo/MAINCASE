@@ -176,23 +176,19 @@
           <div class="ingredient-drawer__info">
             <p class="ingredient-drawer__name">${storeProd.name}</p>
             <p class="ingredient-drawer__meta">
-              ${aisleObj ? aisleObj.listHeading : ''} · Verpakking ${storeProd.size}
+              <strong>${ingNutr.protein}g eiwit</strong> · ${ingNutr.kcal} kcal · ${ingNutr.carbs}g koolh.
             </p>
           </div>
           <span class="ingredient-drawer__amount">${ingItem.amount}</span>
         </div>
-        <div class="ingredient-drawer__nutrition" aria-label="Berekende voedingswaarde voor dit ingrediënt">
-          <span class="ingredient-drawer__nutr-label">Voor jouw portie (${ingItem.amount}):</span>
-          <span class="ingredient-drawer__nutr-vals">
-            <strong>${ingNutr.protein} g eiwit</strong> · ${ingNutr.kcal} kcal · ${ingNutr.carbs} g koolh.
-          </span>
-        </div>
         <div class="ingredient-drawer__footer">
-          <span class="ingredient-drawer__store-label">Supermarktproduct:</span>
-          <div class="ingredient-drawer__stores" role="group" aria-label="Wissel supermarkt">
+          <span class="ingredient-drawer__store-label">
+            ${aisleObj ? aisleObj.listHeading : ''} · ${storeProd.size}
+          </span>
+          <div class="segmented segmented--compact" role="group" aria-label="Wissel supermarkt">
             <button
               type="button"
-              class="mini-store-btn ${storeKey === 'ah' ? 'is-active' : ''}"
+              class="segmented__btn ${storeKey === 'ah' ? 'is-active' : ''}"
               data-action="switch-plate-store"
               data-store="ah"
               aria-pressed="${storeKey === 'ah'}"
@@ -201,7 +197,7 @@
             </button>
             <button
               type="button"
-              class="mini-store-btn ${storeKey === 'jumbo' ? 'is-active' : ''}"
+              class="segmented__btn ${storeKey === 'jumbo' ? 'is-active' : ''}"
               data-action="switch-plate-store"
               data-store="jumbo"
               aria-pressed="${storeKey === 'jumbo'}"
@@ -216,18 +212,17 @@
 
   function getCaptionText(state) {
     if (!state.plateExploded) {
-      return '';
+      return 'Tik op het bord om de ingrediënten te bekijken';
     }
     if (state.selectedIngredientId) {
-      return 'Tik op een ander ingrediënt of naast het bord om te sluiten';
+      return '';
     }
-    return 'Tik op een ingrediënt voor het winkelproduct';
+    return 'Tik op een ingrediënt voor winkelproduct & eiwit';
   }
 
   function renderExplodingPlate(state) {
     const recipe = global.AppData.getRecipeById(state.selectedRecipeId);
     const phase = global.AppData.getPhaseById(recipe.phaseId);
-    const tier = global.AppData.getProteinTierById(recipe.proteinTier);
     const insight = global.AppData.getRecipeEasyInsight(recipe, state.phaseId);
     const nutr = recipe.nutrition || { kcal: 0, protein: 0, carbs: 0, fat: 0 };
     const storeKey = state.selectedStore || 'ah';
@@ -297,47 +292,30 @@
 
     return `
       <section class="screen screen--plate-exploded" aria-label="${recipe.title}">
-        <div class="plate-topbar">
+        <div class="screen-topbar plate-topbar">
           <button type="button" class="back-btn" data-action="go-back" aria-label="Terug">
-            <img src="assets/icons/back-arrow.svg" width="31" height="24" alt="" />
+            <img src="assets/icons/back-arrow.svg" width="26" height="20" alt="" />
           </button>
 
-          <div class="plate-topbar__controls">
-            <button
-              type="button"
-              class="plate-mode-pill plate-mode-pill--replay ${isExploded ? '' : 'is-hidden'}"
-              id="plate-replay-pill"
-              data-action="replay-plate-explode"
-              aria-label="Speel explosie opnieuw af"
-            >
-              ↺ Opnieuw
-            </button>
-            <button
-              type="button"
-              class="plate-mode-pill"
-              id="plate-mode-pill"
-              data-action="toggle-plate-explode"
-              aria-expanded="${isExploded}"
-            >
-              <span class="plate-mode-pill__dot" aria-hidden="true"></span>
-              <span class="plate-mode-pill__text">${isExploded ? 'Samenvoegen' : 'Ontplof bord'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            class="pill-btn plate-mode-pill"
+            id="plate-mode-pill"
+            data-action="toggle-plate-explode"
+            aria-expanded="${isExploded}"
+          >
+            <span class="plate-mode-pill__text">${isExploded ? 'Samenvoegen' : 'Ontplof bord'}</span>
+          </button>
         </div>
 
         <header class="plate-header">
-          <div class="plate-header__eyebrow-row">
-            <p class="plate-header__eyebrow">${tier.badge} – ${phase.shortLabel}</p>
-            ${recipe.source ? `<span class="plate-source-badge">📖 ${recipe.source}</span>` : ''}
-          </div>
+          <p class="plate-header__meta-line">
+            <span>${phase.shortLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span>${recipe.prepTime}</span>
+            ${recipe.source ? `<span aria-hidden="true">·</span><span class="ifso-tag">${recipe.source}</span>` : ''}
+          </p>
           <h1 class="plate-header__title">${recipe.title}</h1>
-          <div class="plate-header__meta">
-            <p class="plate-header__desc">${recipe.description}</p>
-            <span class="plate-header__time">
-              <img src="assets/icons/clock.svg" width="14" height="14" alt="" />
-              ${recipe.prepTime}
-            </span>
-          </div>
         </header>
 
         <div
@@ -377,7 +355,7 @@
           </div>
         </div>
 
-        <p class="explode-caption" id="explode-caption">${getCaptionText(state, recipe)}</p>
+        <p class="explode-caption ${activeIngId ? 'is-hidden' : ''}" id="explode-caption">${getCaptionText(state, recipe)}</p>
 
         <div class="ingredient-drawer ${activeIngId ? 'is-open' : ''}" id="ingredient-drawer">
           <div class="ingredient-drawer__inner" id="ingredient-drawer-content">
@@ -385,43 +363,52 @@
           </div>
         </div>
 
-        <div class="plate-nutrition-card" aria-label="Voedingswaarde per portie">
-          <div class="plate-nutrition-card__top">
-            <div>
-              <span class="plate-nutrition-card__eyebrow">Makkelijk uitgerekend · 1 portie</span>
-              <h2 class="plate-nutrition-card__headline">${nutr.protein} g eiwit · ${nutr.kcal} kcal</h2>
+        <div class="plate-macro-strip" id="plate-macro-strip">
+          <button
+            type="button"
+            class="plate-macro-strip__trigger"
+            data-action="toggle-plate-macro-details"
+            aria-expanded="false"
+          >
+            <div class="plate-macro-strip__row">
+              <span class="plate-macro-strip__headline">
+                <strong>${nutr.protein}g eiwit</strong> · ${nutr.kcal} kcal
+              </span>
+              <span class="plate-macro-strip__pct">
+                ${insight.proteinGoalPct}% dagdoel
+                <svg class="plate-macro-strip__chev" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
             </div>
-            <span class="plate-nutrition-card__pct">${insight.proteinGoalPct}% dagdoel</span>
-          </div>
+            <div class="macro-bar" aria-hidden="true">
+              <span class="macro-bar__seg macro-bar__seg--protein" style="width: ${insight.shares.proteinPct}%;"></span>
+              <span class="macro-bar__seg macro-bar__seg--carbs" style="width: ${insight.shares.carbsPct}%;"></span>
+              <span class="macro-bar__seg macro-bar__seg--fat" style="width: ${insight.shares.fatPct}%;"></span>
+            </div>
+          </button>
 
-          <div class="macro-bar" aria-hidden="true">
-            <span class="macro-bar__seg macro-bar__seg--protein" style="width: ${insight.shares.proteinPct}%;"></span>
-            <span class="macro-bar__seg macro-bar__seg--carbs" style="width: ${insight.shares.carbsPct}%;"></span>
-            <span class="macro-bar__seg macro-bar__seg--fat" style="width: ${insight.shares.fatPct}%;"></span>
+          <div class="plate-macro-strip__details is-hidden" id="plate-macro-details">
+            <div class="macro-legend">
+              <span class="macro-legend__item"><span class="macro-dot macro-dot--protein"></span><strong>${nutr.protein}g</strong> Eiwit</span>
+              <span class="macro-legend__item"><span class="macro-dot macro-dot--carbs"></span><strong>${nutr.carbs}g</strong> Koolh.</span>
+              <span class="macro-legend__item"><span class="macro-dot macro-dot--fat"></span><strong>${nutr.fat}g</strong> Vet</span>
+            </div>
+            ${recipe.description ? `<p class="plate-macro-strip__note">${recipe.description}</p>` : ''}
+            ${insight.easyNote ? `<p class="plate-macro-strip__note">${insight.easyNote}</p>` : ''}
+            ${recipe.sourceNote ? `<p class="plate-macro-strip__source">${recipe.sourceNote}</p>` : ''}
           </div>
-
-          <div class="plate-nutrition-grid">
-            <div class="plate-nutr-pill plate-nutr-pill--protein">
-              <span class="plate-nutr-pill__val">${nutr.protein} g</span>
-              <span class="plate-nutr-pill__name">Eiwit</span>
-              <span class="plate-nutr-pill__why">Herstel</span>
-            </div>
-            <div class="plate-nutr-pill plate-nutr-pill--carbs">
-              <span class="plate-nutr-pill__val">${nutr.carbs} g</span>
-              <span class="plate-nutr-pill__name">Koolh.</span>
-              <span class="plate-nutr-pill__why">Energie</span>
-            </div>
-            <div class="plate-nutr-pill plate-nutr-pill--fat">
-              <span class="plate-nutr-pill__val">${nutr.fat} g</span>
-              <span class="plate-nutr-pill__name">Vet</span>
-              <span class="plate-nutr-pill__why">Verzadiging</span>
-            </div>
-          </div>
-
-          ${insight.easyNote ? `<p class="plate-nutrition-card__note">${insight.easyNote}</p>` : ''}
         </div>
 
-        <div class="plate__actions">
+        <div class="plate__actions plate__actions--row">
+          <button
+            type="button"
+            class="btn btn--outline"
+            data-action="open-cooking"
+            data-recipe-id="${recipe.id}"
+          >
+            Bereiden
+          </button>
           <button
             type="button"
             class="btn ${isAdded ? 'btn--added' : 'btn--primary'}"
@@ -429,15 +416,7 @@
             data-action="add-to-shopping"
             data-recipe-id="${recipe.id}"
           >
-            ${isAdded ? '✓ Toegevoegd — bekijk boodschappenlijst' : '+ Voeg toe aan mijn boodschappenlijst'}
-          </button>
-          <button
-            type="button"
-            class="btn btn--outline"
-            data-action="open-cooking"
-            data-recipe-id="${recipe.id}"
-          >
-            Hoe maak je het?
+            ${isAdded ? '✓ Op lijst' : '+ Op lijst'}
           </button>
         </div>
       </section>
@@ -482,7 +461,9 @@
     }
     const caption = root.querySelector('#explode-caption');
     if (caption) {
-      caption.textContent = getCaptionText(state, recipe);
+      const text = getCaptionText(state, recipe);
+      caption.textContent = text;
+      caption.classList.toggle('is-hidden', !text);
     }
   }
 
@@ -896,7 +877,9 @@
 
     const caption = root.querySelector('#explode-caption');
     if (caption) {
-      caption.textContent = getCaptionText(state, recipe);
+      const text = getCaptionText(state, recipe);
+      caption.textContent = text;
+      caption.classList.toggle('is-hidden', !text);
     }
   }
 
@@ -935,9 +918,7 @@
         const isAdded = state.shoppingMealIds.includes(recipe.id);
         addBtn.classList.toggle('btn--added', isAdded);
         addBtn.classList.toggle('btn--primary', !isAdded);
-        addBtn.textContent = isAdded
-          ? '✓ Toegevoegd — bekijk boodschappenlijst'
-          : '+ Voeg toe aan mijn boodschappenlijst';
+        addBtn.textContent = isAdded ? '✓ Op lijst' : '+ Op lijst';
       }
     }
   }
@@ -1030,9 +1011,18 @@
         global.AppState.setState({
           selectedIngredientId: st.selectedIngredientId === productId ? null : productId
         });
+      } else if (action === 'toggle-plate-macro-details') {
+        const details = container.querySelector('#plate-macro-details');
+        const strip = container.querySelector('#plate-macro-strip');
+        if (details && strip) {
+          const isOpening = details.classList.contains('is-hidden');
+          details.classList.toggle('is-hidden', !isOpening);
+          strip.classList.toggle('is-expanded', isOpening);
+          target.setAttribute('aria-expanded', String(isOpening));
+        }
       } else if (action === 'switch-plate-store') {
         const store = target.dataset.store;
-        global.AppState.setState({ selectedStore: store });
+        global.AppState.setState({ selectedStore: store }, { syncHousehold: true });
       } else if (action === 'add-to-shopping') {
         const recipeId = target.dataset.recipeId;
         const st = global.AppState.getState();
@@ -1042,7 +1032,7 @@
           global.AppState.addMealToShopping(recipeId);
           const recipe = global.AppData.getRecipeById(recipeId);
           if (global.AppUI && global.AppUI.showToast) {
-            global.AppUI.showToast(`${recipe.title} toegevoegd aan je boodschappenlijst`);
+            global.AppUI.showToast(`${recipe.title} op boodschappenlijst gezet`);
           }
         }
       } else if (action === 'open-cooking') {
@@ -1050,7 +1040,8 @@
         global.AppState.navigate('cooking', {
           activeCookingRecipeId: recipeId,
           cookingMode: 'steps',
-          cookingStepIndex: 0
+          cookingStepIndex: 0,
+          cookingReturnScreen: 'exploding-plate'
         });
       }
     });

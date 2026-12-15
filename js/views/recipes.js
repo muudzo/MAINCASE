@@ -1,81 +1,82 @@
-/* Tinder-Style Meal Swipe Inspiration (Divided by Protein, Zero-Friction Macros & Calories) */
+/* Maaltijden — Calm Protein-First Swipe Deck & Unified Inline List View */
 
 (function (global) {
   'use strict';
 
   let dragCleanup = null;
 
-  function renderProteinBarSvg(tierId) {
-    if (tierId === 'hoog') {
-      return `
-        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
-          <rect x="1" y="9" width="4.5" height="6" rx="1.5" fill="currentColor"/>
-          <rect x="7.5" y="5" width="4.5" height="10" rx="1.5" fill="currentColor"/>
-          <rect x="14" y="1" width="4.5" height="14" rx="1.5" fill="currentColor"/>
-        </svg>
-      `;
-    }
-    if (tierId === 'gemiddeld') {
-      return `
-        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
-          <rect x="1" y="9" width="4.5" height="6" rx="1.5" fill="currentColor"/>
-          <rect x="7.5" y="5" width="4.5" height="10" rx="1.5" fill="currentColor"/>
-          <rect x="14" y="1" width="4.5" height="14" rx="1.5" fill="currentColor" opacity="0.24"/>
-        </svg>
-      `;
-    }
-    if (tierId === 'licht') {
-      return `
-        <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
-          <rect x="1" y="9" width="4.5" height="6" rx="1.5" fill="currentColor"/>
-          <rect x="7.5" y="5" width="4.5" height="10" rx="1.5" fill="currentColor" opacity="0.24"/>
-          <rect x="14" y="1" width="4.5" height="14" rx="1.5" fill="currentColor" opacity="0.24"/>
-        </svg>
-      `;
-    }
-    return `
-      <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
-        <circle cx="5" cy="8" r="3" fill="currentColor"/>
-        <circle cx="10" cy="8" r="3" fill="currentColor" opacity="0.55"/>
-        <circle cx="15" cy="8" r="3" fill="currentColor" opacity="0.28"/>
-      </svg>
-    `;
-  }
+  const ICONS = {
+    chevronDown: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    chevronRight: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    pass: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    undo: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>`,
+    like: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    check: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    plate: `<svg width="40" height="40" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="18" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="11" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/></svg>`
+  };
 
-  function renderDailyMiniMeter(state) {
+  function renderDailyProteinStrip(state) {
     const day = global.AppData.calculateDayNutrition(
       state.shoppingMealIds,
       state.phaseId,
       state.customProteinGoal
     );
     const barWidth = Math.min(100, day.proteinPct);
-    const mealCount = (state.shoppingMealIds || []).length;
+    const isSuccess = day.proteinPct >= 100;
 
     return `
       <button
         type="button"
-        class="daily-mini-meter daily-mini-meter--${day.statusTone}"
-        data-action="open-shopping-nutrition"
-        aria-label="Dagoverzicht eiwit en calorieën openen"
+        class="daily-strip ${isSuccess ? 'daily-strip--success' : ''}"
+        data-action="open-nutrition-sheet"
+        aria-label="Dagvoeding en eiwitdoel bekijken"
       >
-        <div class="daily-mini-meter__top">
-          <span class="daily-mini-meter__label">
-            <strong>${day.protein} / ${day.targetProtein} g</strong> eiwit vandaag
+        <span class="daily-strip__label">
+          <strong>${day.protein}</strong> / ${day.targetProtein}g eiwit
+        </span>
+        <span class="daily-strip__track" aria-hidden="true">
+          <span class="meter-track">
+            <span class="meter-fill ${isSuccess ? 'meter-fill--success' : ''}" style="width: ${barWidth}%;"></span>
           </span>
-          <span class="daily-mini-meter__kcal">
-            ${day.kcal} kcal · ${mealCount} ${mealCount === 1 ? 'recept' : 'recepten'}
-          </span>
-        </div>
-        <div class="daily-mini-meter__track" aria-hidden="true">
-          <span class="daily-mini-meter__fill" style="width: ${barWidth}%;"></span>
-        </div>
-        <p class="daily-mini-meter__hint">${day.easyMessage}</p>
+        </span>
+        <span class="daily-strip__kcal">
+          ${day.kcal} kcal ${ICONS.chevronRight}
+        </span>
       </button>
     `;
   }
 
+  function renderProteinRail(activeTier) {
+    const labels = {
+      all: 'Alles',
+      hoog: 'Hoog 11g+',
+      gemiddeld: 'Middel',
+      licht: 'Licht'
+    };
+
+    return `
+      <div class="segmented protein-rail" role="tablist" aria-label="Filter op eiwitniveau">
+        ${global.AppData.PROTEIN_TIERS.map((tier) => {
+          const isActive = tier.id === activeTier;
+          return `
+            <button
+              type="button"
+              class="segmented__btn ${isActive ? 'is-active' : ''}"
+              data-action="select-protein-tier"
+              data-tier="${tier.id}"
+              role="tab"
+              aria-selected="${isActive}"
+            >
+              ${labels[tier.id] || tier.shortLabel}
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
   function renderSwipeCard(recipe, state, stackIndex) {
-    const tier = global.AppData.getProteinTierById(recipe.proteinTier);
     const insight = global.AppData.getRecipeEasyInsight(recipe, state.phaseId);
     const n = recipe.nutrition || { kcal: 0, protein: 0, carbs: 0, fat: 0 };
     const isAdded = (state.shoppingMealIds || []).includes(recipe.id);
@@ -101,331 +102,275 @@
         data-stack-index="${stackIndex}"
         aria-hidden="${stackIndex !== 0}"
       >
-        <div class="swipe-stamp swipe-stamp--like" aria-hidden="true">OP LIJST ✓</div>
-        <div class="swipe-stamp swipe-stamp--pass" aria-hidden="true">WEG ✕</div>
+        <div class="swipe-stamp swipe-stamp--like" aria-hidden="true">OP LIJST</div>
+        <div class="swipe-stamp swipe-stamp--pass" aria-hidden="true">WEG</div>
 
         <div class="swipe-card__media ${mediaMod}">
           <img
-            class="swipe-card__img ${recipe.rotateImage ? 'img-rotate-90' : ''}"
+            class="swipe-card__img ${recipe.rotateImage ? 'swipe-card__img--rotate' : ''}"
             src="${recipe.image}"
             alt="${recipe.title}"
             draggable="false"
           />
-          <div class="swipe-card__badges">
-            <span class="protein-pill protein-pill--${recipe.proteinTier}">
-              ${tier.badge} · ${n.protein} g
-            </span>
-            <span class="time-pill">
-              <img src="assets/icons/clock.svg" width="13" height="13" alt="" />
-              ${recipe.prepTime}
-            </span>
-          </div>
-          ${recipe.source ? `<span class="ifso-source-pill">📖 ${recipe.source}</span>` : ''}
-          ${isAdded ? '<span class="swipe-card__saved-pill">✓ Al op je lijst</span>' : ''}
+          ${isAdded ? `<span class="swipe-card__saved-dot" aria-label="Al op lijst">${ICONS.check}</span>` : ''}
         </div>
 
         <div class="swipe-card__body">
-          <div class="swipe-card__title-row">
-            <h3 class="swipe-card__title">${recipe.title}</h3>
-            <span class="swipe-card__kcal-badge">${n.kcal} kcal</span>
+          <div class="swipe-card__head">
+            <h2 class="swipe-card__title">${recipe.title}</h2>
+            <p class="swipe-card__meta">
+              <span>${n.kcal} kcal</span>
+              <span aria-hidden="true">·</span>
+              <span>${recipe.prepTime}</span>
+              ${recipe.source ? `<span aria-hidden="true">·</span><span class="ifso-tag">IFSO</span>` : ''}
+            </p>
           </div>
-          <p class="swipe-card__desc">${recipe.description}</p>
 
-          <div class="easy-macro-box" aria-label="Voedingswaarde per portie">
-            <div class="easy-macro-box__headline">
-              <span class="easy-macro-box__tag">${insight.easyTag}</span>
-              <span class="easy-macro-box__goal">${insight.plainSentence}</span>
+          <div class="swipe-card__macros" aria-label="Voedingswaarde per portie">
+            <div class="swipe-card__macro-top">
+              <span class="swipe-card__protein-val">${n.protein}g eiwit</span>
+              <span class="swipe-card__goal-pct">${insight.proteinGoalPct}% dagdoel</span>
             </div>
-
             <div class="macro-bar" aria-hidden="true">
               <span class="macro-bar__seg macro-bar__seg--protein" style="width: ${insight.shares.proteinPct}%;"></span>
               <span class="macro-bar__seg macro-bar__seg--carbs" style="width: ${insight.shares.carbsPct}%;"></span>
               <span class="macro-bar__seg macro-bar__seg--fat" style="width: ${insight.shares.fatPct}%;"></span>
             </div>
-
-            <div class="macro-chips">
-              <span class="macro-chip macro-chip--protein">
-                <span class="macro-chip__dot"></span>
-                <strong>${n.protein}g</strong> Eiwit
-              </span>
-              <span class="macro-chip macro-chip--carbs">
-                <span class="macro-chip__dot"></span>
-                <strong>${n.carbs}g</strong> Koolh.
-              </span>
-              <span class="macro-chip macro-chip--fat">
-                <span class="macro-chip__dot"></span>
-                <strong>${n.fat}g</strong> Vet
-              </span>
+            <div class="macro-legend">
+              <span class="macro-legend__item"><span class="macro-dot macro-dot--protein"></span><strong>${n.protein}g</strong> Eiwit</span>
+              <span class="macro-legend__item"><span class="macro-dot macro-dot--carbs"></span><strong>${n.carbs}g</strong> Koolh.</span>
+              <span class="macro-legend__item"><span class="macro-dot macro-dot--fat"></span><strong>${n.fat}g</strong> Vet</span>
             </div>
           </div>
 
           <button
             type="button"
-            class="swipe-card__inspect-link"
+            class="swipe-card__inspect"
             data-action="choose-recipe"
             data-recipe-id="${recipe.id}"
           >
-            Bekijk ingrediënten in exploded view →
+            <span>Ingrediënten &amp; bord bekijken</span>
+            ${ICONS.chevronRight}
           </button>
         </div>
       </article>
     `;
   }
 
-  function renderRecipes(state) {
-    const phase = global.AppData.getPhaseById(state.phaseId);
-    const activeTier = state.activeProteinTier || 'all';
+  function renderSwipeMode(state, activeTier) {
     const deck = global.AppState.getActiveSwipeDeck(state.phaseId, activeTier);
-    const totalInTier = global.AppData.getRecipesForPhaseAndProtein(state.phaseId, activeTier).length;
     const canUndo = (state.swipeHistory || []).length > 0;
 
-    const proteinTabsHtml = global.AppData.PROTEIN_TIERS.map((tier) => {
-      const isActive = tier.id === activeTier;
-      const count = global.AppState.getActiveSwipeDeck(state.phaseId, tier.id).length;
-      return `
-        <button
-          type="button"
-          class="protein-tab ${isActive ? 'is-active' : ''}"
-          data-action="select-protein-tier"
-          data-tier="${tier.id}"
-          aria-pressed="${isActive}"
-        >
-          <span class="protein-tab__icon">
-            ${renderProteinBarSvg(tier.id)}
-          </span>
-          <span class="protein-tab__label">${tier.shortLabel}</span>
-          <span class="protein-tab__sub">${tier.id === 'all' ? `${count} over` : tier.rangeLabel}</span>
-        </button>
-      `;
-    }).join('');
-
-    let deckHtml = '';
-    if (deck.length > 0) {
-      const visibleCards = deck.slice(0, 3);
-      const topRecipe = visibleCards[0];
-      const cardsMarkup = visibleCards
-        .slice()
-        .reverse()
-        .map((recipe, revIdx) => {
-          const stackIndex = visibleCards.length - 1 - revIdx;
-          return renderSwipeCard(recipe, state, stackIndex);
-        })
-        .join('');
-
-      deckHtml = `
-        <div class="swipe-header">
-          <span class="swipe-header__label">
-            Swipe links = weg · rechts = op lijst
-          </span>
-          <span class="swipe-header__counter">${deck.length} van ${totalInTier} over</span>
-        </div>
-
-        <div class="swipe-stage" id="swipe-stage">
-          ${cardsMarkup}
-        </div>
-
-        <div class="swipe-controls" aria-label="Swipe acties">
-          <button
-            type="button"
-            class="swipe-btn swipe-btn--pass"
-            data-action="swipe-pass"
-            data-recipe-id="${topRecipe.id}"
-            aria-label="Verwijder ${topRecipe.title} uit inspiratie"
-            title="Weg (verwijder dit recept)"
-          >
-            <span class="swipe-btn__glyph" aria-hidden="true">✕</span>
-            <span class="swipe-btn__caption">Weg</span>
-          </button>
-
-          <button
-            type="button"
-            class="swipe-btn swipe-btn--undo"
-            data-action="swipe-undo"
-            ${canUndo ? '' : 'disabled'}
-            aria-label="Vorige kaart terughalen"
-            title="Herstel vorige"
-          >
-            <span class="swipe-btn__glyph" aria-hidden="true">↺</span>
-            <span class="swipe-btn__caption">Terug</span>
-          </button>
-
-          <button
-            type="button"
-            class="swipe-btn swipe-btn--like"
-            data-action="swipe-like"
-            data-recipe-id="${topRecipe.id}"
-            aria-label="Voeg ${topRecipe.title} toe aan boodschappenlijst"
-            title="Voeg toe aan boodschappenlijst"
-          >
-            <span class="swipe-btn__glyph" aria-hidden="true">✓</span>
-            <span class="swipe-btn__caption">Op lijst</span>
-          </button>
-        </div>
-      `;
-    } else {
+    if (deck.length === 0) {
       const tierObj = global.AppData.getProteinTierById(activeTier);
-      deckHtml = `
+      return `
         <div class="swipe-empty">
-          <div class="swipe-empty__icon" aria-hidden="true">🍽️</div>
-          <h2 class="swipe-empty__title">Alle recepten in "${tierObj.label}" bekeken</h2>
+          <div class="swipe-empty__icon" aria-hidden="true">${ICONS.plate}</div>
+          <h2 class="swipe-empty__title">Alles bekeken in ${tierObj.shortLabel}</h2>
           <p class="swipe-empty__text">
-            Je hebt alle kaarten in dit eiwitniveau doorgeswipet. Haal ze terug of bekijk je boodschappenlijst.
+            Haal de stapel terug of bekijk je boodschappenlijst.
           </p>
           <div class="swipe-empty__actions">
-            <button type="button" class="btn btn--primary" data-action="restore-deck">
-              ↺ Herstel recepten
+            <button type="button" class="btn btn--primary btn--sm" data-action="restore-deck">
+              Herstel recepten
             </button>
             ${
               activeTier !== 'all'
-                ? `<button type="button" class="btn btn--outline" data-action="select-protein-tier" data-tier="all">Toon alle eiwitniveaus</button>`
-                : `<button type="button" class="btn btn--outline" data-action="open-shopping-nutrition">Naar boodschappenlijst</button>`
+                ? `<button type="button" class="btn btn--outline btn--sm" data-action="select-protein-tier" data-tier="all">Toon alles</button>`
+                : `<button type="button" class="btn btn--outline btn--sm" data-action="go-shopping">Naar boodschappen</button>`
             }
           </div>
         </div>
       `;
     }
 
+    const visibleCards = deck.slice(0, 3);
+    const topRecipe = visibleCards[0];
+    const cardsMarkup = visibleCards
+      .slice()
+      .reverse()
+      .map((recipe, revIdx) => {
+        const stackIndex = visibleCards.length - 1 - revIdx;
+        return renderSwipeCard(recipe, state, stackIndex);
+      })
+      .join('');
+
     return `
-      <section class="screen screen--recipes screen--swipe-home" aria-label="Maaltijden ontdekken">
-        <div class="phase-banner phase-banner--compact">
-          <div class="phase-banner__info">
-            <span class="phase-banner__label">Jouw voedingsfase</span>
-            <span class="phase-banner__value">${phase.bannerLabel}</span>
-          </div>
-          <button type="button" class="phase-banner__action" data-action="open-phase-select">
-            Wijzigen
-          </button>
-        </div>
+      <div class="swipe-stage" id="swipe-stage">
+        ${cardsMarkup}
+      </div>
 
-        ${renderDailyMiniMeter(state)}
+      <div class="swipe-controls" aria-label="Swipe acties">
+        <button
+          type="button"
+          class="swipe-btn swipe-btn--pass"
+          data-action="swipe-pass"
+          data-recipe-id="${topRecipe.id}"
+          aria-label="Sla ${topRecipe.title} over"
+          title="Weg"
+        >
+          ${ICONS.pass}
+        </button>
 
-        <div class="recipes__title-row">
-          <h1 class="recipes__heading">Kies op eiwit</h1>
-          <button type="button" class="recipes__list-link" data-action="view-other-recipes">
-            Lijstweergave
-          </button>
-        </div>
+        <button
+          type="button"
+          class="swipe-btn swipe-btn--undo"
+          data-action="swipe-undo"
+          ${canUndo ? '' : 'disabled'}
+          aria-label="Vorige kaart terughalen"
+          title="Terug"
+        >
+          ${ICONS.undo}
+        </button>
 
-        <div class="protein-tabs" role="tablist" aria-label="Filter op eiwitniveau">
-          ${proteinTabsHtml}
-        </div>
-
-        ${deckHtml}
-      </section>
+        <button
+          type="button"
+          class="swipe-btn swipe-btn--like"
+          data-action="swipe-like"
+          data-recipe-id="${topRecipe.id}"
+          aria-label="Voeg ${topRecipe.title} toe aan boodschappenlijst"
+          title="Op lijst"
+        >
+          ${ICONS.like}
+        </button>
+      </div>
     `;
   }
 
-  function renderOtherRecipes(state) {
-    const filter = state.otherRecipesFilter || 'all';
+  function renderListMode(state, activeTier) {
     const dismissed = new Set(state.dismissedRecipeIds || []);
-    const allRecipes = global.AppData.getRecipesForPhaseAndProtein(state.phaseId, filter);
-    const activeRecipes = allRecipes.filter((r) => !dismissed.has(r.id));
-    const hiddenCount = allRecipes.length - activeRecipes.length;
+    const allRecipes = global.AppData.getRecipesForPhaseAndProtein(state.phaseId, activeTier);
+    const visibleRecipes = allRecipes.filter((r) => !dismissed.has(r.id));
+    const hiddenCount = allRecipes.length - visibleRecipes.length;
 
-    const filterPillsHtml = global.AppData.PROTEIN_TIERS.map((tier) => {
-      const isActive = filter === tier.id;
-      return `
-        <button
-          type="button"
-          class="filter-chip ${isActive ? 'is-active' : ''}"
-          data-action="set-other-filter"
-          data-filter="${tier.id}"
-          aria-pressed="${isActive}"
-        >
-          ${tier.shortLabel}
-        </button>
-      `;
-    }).join('');
-
-    const listHtml = activeRecipes.length
-      ? activeRecipes
+    const listHtml = visibleRecipes.length
+      ? visibleRecipes
           .map((recipe) => {
-            const tier = global.AppData.getProteinTierById(recipe.proteinTier);
+            const insight = global.AppData.getRecipeEasyInsight(recipe, state.phaseId);
             const n = recipe.nutrition || { kcal: 0, protein: 0, carbs: 0, fat: 0 };
             const isAdded = (state.shoppingMealIds || []).includes(recipe.id);
 
             return `
-              <div class="recipe-row-wrap">
+              <div class="recipe-row">
                 <button
                   type="button"
-                  class="recipe-row ${isAdded ? 'recipe-row--recommended' : ''}"
+                  class="recipe-row__main"
                   data-action="choose-recipe"
                   data-recipe-id="${recipe.id}"
                 >
                   <div class="recipe-row__thumb">
                     <img
-                      class="recipe-row__img ${recipe.rotateImage ? 'img-rotate-90--thumb' : ''} ${recipe.containThumb ? 'recipe-row__img--contain' : ''}"
+                      class="recipe-row__img ${recipe.rotateImage ? 'img-rotate-90--thumb' : ''}"
                       src="${recipe.image}"
                       alt="${recipe.title}"
                     />
                   </div>
                   <div class="recipe-row__info">
-                    <span class="recipe-row__meta-tag">
-                      ${tier.badge} · ${n.protein} g eiwit · ${n.kcal} kcal${recipe.source ? ' · IFSO' : ''}
-                    </span>
                     <h2 class="recipe-row__title">${recipe.title}</h2>
-                    <p class="recipe-row__count">
-                      ${n.carbs}g koolh. · ${n.fat}g vet · ${recipe.prepTime}
+                    <p class="recipe-row__meta">
+                      <strong>${n.protein}g eiwit</strong> · ${n.kcal} kcal · ${recipe.prepTime}${recipe.source ? ' · <span class="ifso-tag">IFSO</span>' : ''}
                     </p>
+                    <div class="macro-bar recipe-row__bar" aria-hidden="true">
+                      <span class="macro-bar__seg macro-bar__seg--protein" style="width: ${insight.shares.proteinPct}%;"></span>
+                      <span class="macro-bar__seg macro-bar__seg--carbs" style="width: ${insight.shares.carbsPct}%;"></span>
+                      <span class="macro-bar__seg macro-bar__seg--fat" style="width: ${insight.shares.fatPct}%;"></span>
+                    </div>
                   </div>
                 </button>
-                <div class="recipe-row__quick-actions">
-                  <button
-                    type="button"
-                    class="row-icon-btn ${isAdded ? 'is-added' : ''}"
-                    data-action="quick-add-recipe"
-                    data-recipe-id="${recipe.id}"
-                    aria-label="${isAdded ? 'Al op lijst' : 'Voeg toe aan boodschappenlijst'}"
-                    title="${isAdded ? 'Al op lijst' : 'Op lijst zetten'}"
-                  >
-                    ${isAdded ? '✓' : '+'}
-                  </button>
-                  <button
-                    type="button"
-                    class="row-icon-btn row-icon-btn--remove"
-                    data-action="dismiss-single-recipe"
-                    data-recipe-id="${recipe.id}"
-                    aria-label="Verwijder ${recipe.title} uit overzicht"
-                    title="Verwijder recept"
-                  >
-                    ✕
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  class="row-toggle-btn ${isAdded ? 'is-added' : ''}"
+                  data-action="toggle-list-recipe"
+                  data-recipe-id="${recipe.id}"
+                  aria-label="${isAdded ? `Verwijder ${recipe.title} van lijst` : `Voeg ${recipe.title} toe aan lijst`}"
+                  aria-pressed="${isAdded}"
+                >
+                  ${isAdded ? ICONS.check : ICONS.plus}
+                </button>
               </div>
             `;
           })
           .join('')
       : `
-        <div class="swipe-empty swipe-empty--compact">
+        <div class="swipe-empty">
           <p class="swipe-empty__text">Geen zichtbare recepten in dit eiwitniveau.</p>
-          <button type="button" class="btn btn--primary" data-action="restore-deck">
-            ↺ Herstel verwijderde recepten
+          <button type="button" class="btn btn--primary btn--sm" data-action="restore-dismissed">
+            Verborgen recepten tonen
           </button>
         </div>
       `;
 
     return `
-      <section class="screen screen--other-recipes" aria-label="Recepten op eiwit">
-        <div class="other-recipes__topbar">
-          <button type="button" class="back-btn" data-action="go-back" aria-label="Terug">
-            <img src="assets/icons/back-arrow.svg" width="31" height="24" alt="" />
+      <div class="recipe-list">
+        ${listHtml}
+      </div>
+      ${
+        hiddenCount > 0
+          ? `
+            <div class="list-restore-bar">
+              <button type="button" class="btn btn--ghost btn--sm" data-action="restore-dismissed">
+                ${hiddenCount} ${hiddenCount === 1 ? 'verborgen recept' : 'verborgen recepten'} tonen
+              </button>
+            </div>
+          `
+          : ''
+      }
+    `;
+  }
+
+  function getPhaseChipLabel(phase) {
+    const shortMap = {
+      'fase-1': 'Fase 1 · Vloeibaar',
+      'fase-2': 'Fase 2 · Zacht',
+      'fase-3': 'Fase 3 · Vast'
+    };
+    return shortMap[phase.id] || phase.code;
+  }
+
+  function renderRecipes(state) {
+    const phase = global.AppData.getPhaseById(state.phaseId);
+    const activeTier = state.activeProteinTier || 'all';
+    const viewMode = state.recipesViewMode === 'list' ? 'list' : 'swipe';
+
+    return `
+      <section class="screen screen--recipes ${viewMode === 'swipe' ? 'screen--swipe-home' : ''}" aria-label="Maaltijden">
+        <div class="screen-topbar meals-topbar">
+          <button
+            type="button"
+            class="pill-btn"
+            data-action="open-phase-sheet"
+            aria-label="Voedingsfase wijzigen: ${phase.bannerLabel}"
+          >
+            <span>${getPhaseChipLabel(phase)}</span>
+            ${ICONS.chevronDown}
           </button>
-          ${
-            hiddenCount > 0
-              ? `<button type="button" class="restore-link" data-action="restore-deck">Herstel ${hiddenCount} weggehaald</button>`
-              : ''
-          }
+
+          <div class="segmented segmented--compact" role="tablist" aria-label="Weergave maaltijden">
+            <button
+              type="button"
+              class="segmented__btn ${viewMode === 'swipe' ? 'is-active' : ''}"
+              data-action="set-recipes-view"
+              data-mode="swipe"
+              aria-selected="${viewMode === 'swipe'}"
+            >
+              Swipe
+            </button>
+            <button
+              type="button"
+              class="segmented__btn ${viewMode === 'list' ? 'is-active' : ''}"
+              data-action="set-recipes-view"
+              data-mode="list"
+              aria-selected="${viewMode === 'list'}"
+            >
+              Lijst
+            </button>
+          </div>
         </div>
 
-        <h1 class="other-recipes__title">Recepten op eiwit</h1>
+        ${renderDailyProteinStrip(state)}
+        ${renderProteinRail(activeTier)}
 
-        <div class="filter-chip-row" role="tablist" aria-label="Filter op eiwitniveau">
-          ${filterPillsHtml}
-        </div>
-
-        <div class="recipe-list">
-          ${listHtml}
-        </div>
+        ${viewMode === 'swipe' ? renderSwipeMode(state, activeTier) : renderListMode(state, activeTier)}
       </section>
     `;
   }
@@ -436,15 +381,15 @@
       return;
     }
     const offsetX = direction === 'right' ? 420 : -420;
-    const rot = direction === 'right' ? 22 : -22;
+    const rot = direction === 'right' ? 18 : -18;
     const stamp = card.querySelector(direction === 'right' ? '.swipe-stamp--like' : '.swipe-stamp--pass');
     if (stamp) stamp.style.opacity = '1';
 
-    card.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease';
-    card.style.transform = `translate3d(${offsetX}px, 24px, 0) rotate(${rot}deg)`;
+    card.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 210ms ease';
+    card.style.transform = `translate3d(${offsetX}px, 18px, 0) rotate(${rot}deg)`;
     card.style.opacity = '0';
 
-    window.setTimeout(callback, 230);
+    window.setTimeout(callback, 210);
   }
 
   function completeSwipe(direction, recipeId) {
@@ -454,15 +399,13 @@
       if (global.AppUI && global.AppUI.showToast && recipe) {
         const protein = recipe.nutrition ? recipe.nutrition.protein : 0;
         global.AppUI.showToast(
-          added
-            ? `✓ ${recipe.title} (+${protein}g eiwit) op je lijst!`
-            : `${recipe.title} stond al op je lijst`
+          added ? `${recipe.title} (+${protein}g eiwit) op je lijst` : `${recipe.title} staat al op je lijst`
         );
       }
     } else {
       global.AppState.dismissRecipe(recipeId);
       if (global.AppUI && global.AppUI.showToast && recipe) {
-        global.AppUI.showToast(`${recipe.title} weggehaald — tik ↺ om terug te halen`);
+        global.AppUI.showToast(`${recipe.title} overgeslagen`);
       }
     }
   }
@@ -491,6 +434,7 @@
     let startY = 0;
     let currentX = 0;
     let currentY = 0;
+    let maxDist = 0;
     let lockedHorizontal = false;
 
     const onPointerDown = (e) => {
@@ -502,6 +446,7 @@
       startY = e.clientY;
       currentX = 0;
       currentY = 0;
+      maxDist = 0;
       lockedHorizontal = false;
       topCard.style.transition = 'none';
       if (secondCard) secondCard.style.transition = 'none';
@@ -514,6 +459,7 @@
       if (!dragging || e.pointerId !== pointerId) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
+      maxDist = Math.max(maxDist, Math.hypot(dx, dy));
 
       if (!lockedHorizontal && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 14) {
         dragging = false;
@@ -525,17 +471,17 @@
       }
 
       currentX = dx;
-      currentY = dy * 0.28;
-      const rot = Math.max(-18, Math.min(18, dx / 15));
+      currentY = dy * 0.24;
+      const rot = Math.max(-16, Math.min(16, dx / 16));
       topCard.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) rotate(${rot}deg)`;
 
-      const progress = Math.min(1, Math.abs(dx) / 95);
+      const progress = Math.min(1, Math.abs(dx) / 90);
       if (likeStamp) likeStamp.style.opacity = dx > 12 ? String(progress) : '0';
       if (passStamp) passStamp.style.opacity = dx < -12 ? String(progress) : '0';
 
       if (secondCard) {
-        const nextScale = 0.95 + 0.05 * progress;
-        const nextY = 12 - 12 * progress;
+        const nextScale = 0.96 + 0.04 * progress;
+        const nextY = 8 - 8 * progress;
         secondCard.style.transform = `translate3d(0, ${nextY}px, 0) scale(${nextScale})`;
       }
     };
@@ -548,17 +494,28 @@
       } catch (_) {}
 
       const recipeId = topCard.dataset.recipeId;
+
+      /* Clean tap on card opens Exploding Plate */
+      if (maxDist < 8) {
+        global.AppState.navigate('exploding-plate', {
+          selectedRecipeId: recipeId,
+          plateExploded: false,
+          selectedIngredientId: null
+        });
+        return;
+      }
+
       if (currentX > 82) {
         animateCardExit(topCard, 'right', () => completeSwipe('right', recipeId));
       } else if (currentX < -82) {
         animateCardExit(topCard, 'left', () => completeSwipe('left', recipeId));
       } else {
-        topCard.style.transition = 'transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+        topCard.style.transition = 'transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1)';
         topCard.style.transform = '';
         if (likeStamp) likeStamp.style.opacity = '0';
         if (passStamp) passStamp.style.opacity = '0';
         if (secondCard) {
-          secondCard.style.transition = 'transform 260ms ease';
+          secondCard.style.transition = 'transform 240ms ease';
           secondCard.style.transform = '';
         }
       }
@@ -586,6 +543,15 @@
       if (action === 'select-protein-tier') {
         const tier = target.dataset.tier || 'all';
         global.AppState.setState({ activeProteinTier: tier });
+      } else if (action === 'set-recipes-view') {
+        const mode = target.dataset.mode === 'list' ? 'list' : 'swipe';
+        global.AppState.setState({ recipesViewMode: mode });
+      } else if (action === 'open-phase-sheet') {
+        global.AppState.openSheet('phase');
+      } else if (action === 'open-nutrition-sheet') {
+        global.AppState.openSheet('nutrition');
+      } else if (action === 'go-shopping') {
+        global.AppState.navigate('shopping');
       } else if (action === 'swipe-pass') {
         const recipeId = target.dataset.recipeId;
         const topCard = container.querySelector('.swipe-card--top');
@@ -601,35 +567,29 @@
           global.AppUI.showToast(`${rec ? rec.title : 'Recept'} teruggezet`);
         }
       } else if (action === 'restore-deck') {
-        global.AppState.restoreDismissedRecipes();
+        global.AppState.restoreDismissedRecipes(undefined, { includeLiked: true });
         if (global.AppUI && global.AppUI.showToast) {
           global.AppUI.showToast('Alle recepten zijn weer terug in de stapel');
         }
-      } else if (action === 'open-shopping-nutrition') {
-        global.AppState.navigate('shopping');
-      } else if (action === 'open-phase-select') {
-        const current = global.AppState.getState().phaseId;
-        global.AppState.navigate('phase-select', { pendingPhaseId: current });
-      } else if (action === 'view-other-recipes') {
-        const currentTier = global.AppState.getState().activeProteinTier || 'all';
-        global.AppState.navigate('other-recipes', { otherRecipesFilter: currentTier });
-      } else if (action === 'set-other-filter') {
-        global.AppState.setState({ otherRecipesFilter: target.dataset.filter });
-      } else if (action === 'quick-add-recipe') {
-        const recipeId = target.dataset.recipeId;
-        const added = global.AppState.addMealToShopping(recipeId);
-        const rec = global.AppData.getRecipeById(recipeId);
-        if (global.AppUI && global.AppUI.showToast && rec) {
-          global.AppUI.showToast(
-            added ? `✓ ${rec.title} toegevoegd aan boodschappenlijst` : `${rec.title} staat al op je lijst`
-          );
+      } else if (action === 'restore-dismissed') {
+        global.AppState.restoreDismissedRecipes(undefined, { includeLiked: false });
+        if (global.AppUI && global.AppUI.showToast) {
+          global.AppUI.showToast('Verborgen recepten weer zichtbaar');
         }
-      } else if (action === 'dismiss-single-recipe') {
+      } else if (action === 'toggle-list-recipe') {
         const recipeId = target.dataset.recipeId;
+        const st = global.AppState.getState();
         const rec = global.AppData.getRecipeById(recipeId);
-        global.AppState.dismissRecipe(recipeId);
-        if (global.AppUI && global.AppUI.showToast && rec) {
-          global.AppUI.showToast(`${rec.title} verwijderd uit overzicht`);
+        if ((st.shoppingMealIds || []).includes(recipeId)) {
+          global.AppState.removeMealFromShopping(recipeId);
+          if (global.AppUI && global.AppUI.showToast && rec) {
+            global.AppUI.showToast(`${rec.title} van lijst gehaald`);
+          }
+        } else {
+          global.AppState.addMealToShopping(recipeId);
+          if (global.AppUI && global.AppUI.showToast && rec) {
+            global.AppUI.showToast(`${rec.title} op boodschappenlijst gezet`);
+          }
         }
       } else if (action === 'choose-recipe') {
         const recipeId = target.dataset.recipeId;
@@ -647,7 +607,7 @@
   global.AppViews = global.AppViews || {};
   global.AppViews.recipes = {
     renderRecipes,
-    renderOtherRecipes,
+    renderOtherRecipes: renderRecipes,
     mount: mountSwipeDeck,
     cleanup: cleanupSwipeGestures,
     bindEvents: bindRecipesEvents

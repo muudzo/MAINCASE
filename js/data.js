@@ -104,18 +104,18 @@
   const AISLES = [
     {
       id: 'groenten',
-      storeHeading: '1. GROENTEN EN FRUIT SECTIE',
-      listHeading: 'Groenten en fruit'
+      storeHeading: 'Groenten & fruit',
+      listHeading: 'Groenten & fruit'
     },
     {
       id: 'zuivel',
-      storeHeading: '2. ZUIVEL SECTIE',
-      listHeading: 'Zuivel en alternatieven'
+      storeHeading: 'Zuivel',
+      listHeading: 'Zuivel'
     },
     {
       id: 'overig',
-      storeHeading: '3. OVERIGE PRODUCTEN',
-      listHeading: 'Overige producten'
+      storeHeading: 'Overig',
+      listHeading: 'Overig'
     }
   ];
 
@@ -212,13 +212,13 @@
       nutritionBase: 'per100',
       nutritionPer100: { kcal: 46, protein: 3.5, carbs: 4.7, fat: 1.5 },
       ah: {
-        name: 'Campina Halfvolle melk',
+        name: 'Campina Magere melk',
         size: '1,5 L',
         image: 'assets/images/prod-ah-melk.webp',
         explodeImage: 'assets/images/prod-ah-melk-exp.webp'
       },
       jumbo: {
-        name: 'Jumbo Verse Halfvolle Melk',
+        name: 'Jumbo Verse Magere Melk',
         size: '1 L',
         image: 'assets/images/prod-jumbo-melk.webp'
       }

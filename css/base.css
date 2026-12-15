@@ -1,4 +1,4 @@
-/* Base Reset, Mobile Shell & Shared Components */
+/* Base Reset, Mobile Shell, Shared Primitives & Bottom Sheets */
 
 *,
 *::before,
@@ -11,6 +11,7 @@ body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
+  font-size: var(--text-body);
   color: var(--color-text);
   background: var(--color-stage-bg);
   -webkit-font-smoothing: antialiased;
@@ -40,7 +41,18 @@ a {
   color: inherit;
 }
 
-/* Desktop framing around the 402px mobile prototype canvas */
+/* Universal keyboard accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   MOBILE PROTOTYPE SHELL (402px centered on desktop, full-bleed on mobile)
+   ========================================================================== */
 .device-stage {
   min-height: 100vh;
   display: flex;
@@ -57,13 +69,13 @@ a {
   min-height: 580px;
   background: var(--color-surface);
   border-radius: 32px;
-  box-shadow: 0 24px 60px rgba(0, 71, 108, 0.14), 0 0 0 1px rgba(0, 71, 108, 0.08);
+  box-shadow: 0 24px 60px rgba(0, 47, 74, 0.14), 0 0 0 1px rgba(0, 71, 108, 0.08);
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-/* Top Status Bar (desktop phone frame only — hidden on real mobile viewports) */
+/* Top Status Bar (desktop frame only) */
 .status-bar {
   flex: 0 0 var(--status-bar-height);
   height: var(--status-bar-height);
@@ -71,10 +83,10 @@ a {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 0 28px 10px 34px;
+  padding: 0 26px 8px 30px;
   color: #111111;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-meta);
+  font-weight: 700;
   letter-spacing: -0.01em;
   user-select: none;
   z-index: 10;
@@ -87,8 +99,8 @@ a {
 }
 
 .status-bar__battery-text {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-micro);
+  font-weight: 700;
 }
 
 .status-bar__battery {
@@ -127,25 +139,35 @@ a {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  scroll-behavior: smooth;
   scrollbar-width: none;
+  position: relative;
 }
 
 .app-main::-webkit-scrollbar {
   display: none;
 }
 
-/* Mobile & Touch Devices: Full-bleed viewport, hide simulated status bar to prevent duplicate clock/battery */
 @media (max-width: 540px), (hover: none) and (pointer: coarse) {
+  html,
+  body {
+    overflow: hidden;
+    height: 100%;
+    background: var(--color-surface);
+  }
+
   .device-stage {
     padding: 0;
+    min-height: 100%;
+    height: 100%;
     background: var(--color-surface);
   }
 
   .app-shell {
+    position: fixed;
+    inset: 0;
     max-width: 100%;
-    height: 100dvh;
-    min-height: 100dvh;
+    height: 100%;
+    min-height: 0;
     max-height: none;
     border-radius: 0;
     box-shadow: none;
@@ -161,14 +183,14 @@ a {
 }
 
 .screen {
-  padding: 16px var(--gutter) 32px;
-  animation: screenFadeIn 220ms var(--ease-smooth);
+  padding: 12px var(--gutter) 28px;
+  animation: screenFadeIn 180ms var(--ease-smooth);
 }
 
 @keyframes screenFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -176,36 +198,47 @@ a {
   }
 }
 
-/* Shared Buttons */
+/* ==========================================================================
+   SHARED PRIMITIVES (Flat Cards, Buttons, Pills, Meters, Segmented, Inputs)
+   ========================================================================== */
+
+/* 1. Card Primitive */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.card--subtle {
+  background: var(--color-surface-subtle);
+  border: none;
+}
+
+.card--selected {
+  background: var(--color-surface-active);
+  border-color: var(--color-border-strong);
+}
+
+/* 2. Buttons */
 .btn {
   width: 100%;
-  min-height: 49px;
-  border-radius: var(--radius-card);
-  font-size: var(--text-btn);
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 18px;
-  transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+  padding: 11px 16px;
+  transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
   text-align: center;
   line-height: 1.2;
 }
 
 .btn:active {
   transform: scale(0.985);
-}
-
-.btn:focus-visible,
-.meal-tab:focus-visible,
-.phase-card:focus-visible,
-.bottom-nav__item:focus-visible,
-.back-btn:focus-visible,
-.store-pill:focus-visible,
-.segment-btn:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 .btn--primary {
@@ -225,62 +258,379 @@ a {
 }
 
 .btn--outline:hover {
-  background: rgba(1, 101, 153, 0.06);
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border-strong);
 }
 
 .btn--ghost {
-  background: var(--color-surface);
-  color: var(--color-primary);
+  background: transparent;
+  color: var(--color-text-muted);
   border: 1px solid transparent;
+  font-weight: 500;
 }
 
 .btn--ghost:hover {
-  background: rgba(1, 101, 153, 0.07);
+  background: var(--color-surface-subtle);
+  color: var(--color-primary);
 }
 
 .btn--added {
   background: var(--color-success);
-  border-color: var(--color-success);
+  border: 1px solid var(--color-success);
   color: var(--color-white);
 }
 
+.btn--sm {
+  min-height: 38px;
+  padding: 8px 14px;
+  font-size: var(--text-meta);
+  border-radius: var(--radius-sm);
+}
+
+.btn--danger-text {
+  width: auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--color-danger);
+  font-size: var(--text-meta);
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+}
+
+.btn--danger-text:hover {
+  background: var(--color-danger-tint);
+}
+
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: not-allowed;
   transform: none;
 }
 
-/* Shared Back Button */
+/* 3. Quiet Utility Pills */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.pill-btn:hover {
+  background: var(--color-surface-active);
+}
+
+.pill-btn:active {
+  transform: scale(0.97);
+}
+
+.pill-btn--live {
+  background: var(--color-success-tint);
+  border-color: rgba(27, 107, 74, 0.28);
+  color: var(--color-success);
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-success);
+  flex-shrink: 0;
+}
+
+.sync-dot--syncing {
+  background: var(--color-data-carbs);
+}
+
+/* 4. Unified Segmented Control */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 2px;
+}
+
+.segmented__btn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: var(--text-meta);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.segmented__btn.is-active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 700;
+  border: 1px solid var(--color-border);
+}
+
+.segmented--compact {
+  display: inline-grid;
+  padding: 2px;
+}
+
+.segmented--compact .segmented__btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: var(--text-micro);
+}
+
+/* 5. Flat Meter & Macro Bar */
+.meter-track {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-active);
+  overflow: hidden;
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  transition: width 260ms var(--ease-smooth);
+}
+
+.meter-fill--success {
+  background: var(--color-success);
+}
+
+.meter-fill--carbs {
+  background: var(--color-data-carbs);
+}
+
+.macro-bar {
+  display: flex;
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--color-surface-active);
+  gap: 2px;
+}
+
+.macro-bar__seg {
+  height: 100%;
+  min-width: 2px;
+  transition: width 240ms var(--ease-smooth);
+}
+
+.macro-bar__seg--protein {
+  background: var(--color-data-protein);
+}
+
+.macro-bar__seg--carbs {
+  background: var(--color-data-carbs);
+}
+
+.macro-bar__seg--fat {
+  background: var(--color-data-fat);
+}
+
+.macro-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-micro);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.macro-legend__item strong {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.macro-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.macro-dot--protein { background: var(--color-data-protein); }
+.macro-dot--carbs { background: var(--color-data-carbs); }
+.macro-dot--fat { background: var(--color-data-fat); }
+
+/* 6. Shared Compact Daily Protein Strip (Used on Maaltijden & Boodschappen) */
+.daily-strip {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: left;
+  transition: opacity 140ms ease;
+}
+
+.daily-strip:hover {
+  opacity: 0.85;
+}
+
+.daily-strip__label {
+  flex: 0 0 auto;
+  font-size: var(--text-micro);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.daily-strip__label strong {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.daily-strip--success .daily-strip__label strong {
+  color: var(--color-success);
+}
+
+.daily-strip__track {
+  flex: 1 1 auto;
+  min-width: 48px;
+}
+
+.daily-strip__kcal {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-micro);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 7. Shared Input Field */
+.field-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: var(--text-body);
+  font-weight: 400;
+  transition: border-color 140ms ease;
+}
+
+.field-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.72;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--color-border-strong);
+}
+
+.field-input--code {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+
+/* 8. Shared Top Bar & Back Button */
+.screen-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  margin-bottom: 10px;
+}
+
+.screen-topbar__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.screen-title {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-primary);
+}
+
 .back-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  width: 36px;
   height: 36px;
-  margin-left: -6px;
-  margin-bottom: 12px;
+  margin-left: -8px;
   border-radius: var(--radius-sm);
-  transition: background-color 150ms ease, transform 120ms ease;
+  color: var(--color-primary);
+  transition: background-color 140ms ease, transform 120ms ease;
+  flex-shrink: 0;
 }
 
 .back-btn:hover {
-  background: var(--color-surface-active);
+  background: var(--color-surface-subtle);
 }
 
 .back-btn:active {
   transform: translateX(-2px);
 }
 
-/* Persistent Bottom Navigation */
+/* 9. Sticky Footer Action Bar (Boodschappen & Store Mode) */
+.sticky-cta-bar {
+  position: sticky;
+  bottom: 0;
+  margin: 16px calc(var(--gutter) * -1) -28px;
+  padding: 12px var(--gutter) 14px;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border-subtle);
+  z-index: 12;
+}
+
+/* ==========================================================================
+   PERSISTENT BOTTOM NAVIGATION
+   ========================================================================== */
 .bottom-nav {
   flex: 0 0 var(--bottom-nav-height);
   height: var(--bottom-nav-height);
   background: var(--color-surface);
-  box-shadow: var(--shadow-nav-inset);
+  box-shadow: var(--shadow-nav-top);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 10px 9px 10px 9px;
+  gap: 6px;
+  padding: 8px 12px 10px;
   z-index: 20;
 }
 
@@ -294,23 +644,23 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  border-radius: var(--radius-nav);
-  background: var(--color-surface);
+  gap: 4px;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  transition: background-color 180ms ease, color 180ms ease;
+  font-size: var(--text-micro);
+  font-weight: 500;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .bottom-nav__item:hover {
-  background: rgba(219, 233, 241, 0.45);
+  background: var(--color-surface-subtle);
 }
 
 .bottom-nav__item.is-active {
   background: var(--color-surface-active);
   color: var(--color-primary);
-  box-shadow: var(--shadow-nav-inset);
+  font-weight: 700;
 }
 
 .bottom-nav__icon-wrap {
@@ -333,19 +683,18 @@ a {
   display: block;
 }
 
-/* Recolors gray Koken pot icon to primary brand teal #00476c when active */
 .bottom-nav__icon--koken-active {
   filter: brightness(0) saturate(100%) invert(21%) sepia(56%) saturate(1589%) hue-rotate(174deg) brightness(91%) contrast(103%);
 }
 
 .bottom-nav__badge {
   position: absolute;
-  top: -6px;
-  right: -12px;
+  top: -5px;
+  right: -13px;
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-white);
   font-size: 11px;
@@ -354,42 +703,300 @@ a {
   align-items: center;
   justify-content: center;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .bottom-nav__badge.is-hidden {
   display: none;
 }
 
-/* Toast Notification (floats cleanly at top so it never covers bottom CTAs) */
+/* ==========================================================================
+   REUSABLE IN-SHELL BOTTOM SHEET OVERLAY
+   ========================================================================== */
+.app-sheet-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s linear 220ms;
+}
+
+.app-sheet-layer.is-open {
+  pointer-events: auto;
+  visibility: visible;
+  transition: visibility 0s linear 0s;
+}
+
+.app-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 32, 50, 0.42);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.app-sheet-layer.is-open .app-sheet-backdrop {
+  opacity: 1;
+}
+
+.app-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82%;
+  background: var(--color-surface);
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--shadow-sheet);
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: translateY(100%);
+  transition: transform 220ms var(--ease-smooth);
+  overflow: hidden;
+}
+
+.app-sheet-layer.is-open .app-sheet {
+  transform: translateY(0);
+}
+
+.app-sheet__handle {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  margin: 10px auto 4px;
+  flex-shrink: 0;
+}
+
+.app-sheet__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px var(--gutter) 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  flex-shrink: 0;
+}
+
+.app-sheet__title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.app-sheet__close {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  color: var(--color-primary);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-sheet__close:hover {
+  background: var(--color-surface-active);
+}
+
+.app-sheet__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px var(--gutter) 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheet-copy {
+  margin: 0;
+  font-size: var(--text-meta);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.sheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sheet-field__label {
+  font-size: var(--text-micro);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.sheet-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-micro);
+  color: var(--color-text-muted);
+}
+
+.sheet-divider::before,
+.sheet-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border-subtle);
+}
+
+.sheet-inline-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheet-inline-row .btn {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.sheet-utility-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* Nutrition Sheet Details */
+.sheet-meter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sheet-meter__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: var(--text-meta);
+}
+
+.sheet-meter__name {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.sheet-meter__val {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-meter__val strong {
+  color: var(--color-primary);
+}
+
+.goal-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-subtle);
+}
+
+.goal-stepper__label {
+  font-size: var(--text-meta);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.goal-stepper__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.goal-step-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: var(--text-micro);
+  font-weight: 700;
+}
+
+.goal-step-btn:hover {
+  background: var(--color-surface-active);
+}
+
+.goal-stepper__val {
+  min-width: 44px;
+  text-align: center;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Household Connected Status Card inside Sheet */
+.hh-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-success-tint);
+}
+
+.hh-status-card__top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-meta);
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+.hh-status-card__meta {
+  font-size: var(--text-micro);
+  color: var(--color-primary);
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATION (Compact centered pill at top — never covers CTAs or sheets)
+   ========================================================================== */
 .toast {
   position: absolute;
-  left: 20px;
-  right: 20px;
-  top: 62px;
+  left: 50%;
+  top: 10px;
+  max-width: calc(100% - 32px);
   background: #0a2d42;
   color: var(--color-white);
-  padding: 11px 16px;
-  border-radius: 999px;
-  font-size: 13.5px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-micro);
   font-weight: 500;
   text-align: center;
-  box-shadow: 0 10px 26px rgba(0, 32, 50, 0.28);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--shadow-float);
   opacity: 0;
-  transform: translateY(-10px);
+  transform: translate(-50%, -8px);
   pointer-events: none;
-  transition: opacity 200ms ease, transform 220ms var(--ease-smooth);
-  z-index: 80;
+  transition: opacity 160ms ease, transform 180ms var(--ease-smooth);
+  z-index: 90;
 }
 
 .toast.is-visible {
   opacity: 1;
-  transform: translateY(0);
-}
-
-@media (max-width: 540px), (hover: none) and (pointer: coarse) {
-  .toast {
-    top: max(12px, env(safe-area-inset-top));
-  }
+  transform: translate(-50%, 0);
 }
 
 /* Utility */
@@ -397,17 +1004,7 @@ a {
   display: none !important;
 }
 
-/* Vanillekwark image is portrait 1024x1536 in Figma and rotated 90deg inside landscape slots */
-.img-rotate-90 {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 240px;
-  height: 365px;
-  transform: translate(-50%, -50%) rotate(90deg);
-  object-fit: cover;
-}
-
+/* Vanillekwark portrait image rotated 90deg inside landscape/square slots */
 .img-rotate-90--thumb {
   width: 100%;
   height: 100%;

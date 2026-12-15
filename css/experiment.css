@@ -1,240 +1,42 @@
-/* ==========================================================================
-   EXPERIMENTAL BRANCH STYLES:
-   1. Tinder Meal Swipe Deck + Protein-First Tabs
-   2. Zero-Friction Easy Macros & Calorie Visualizers
-   3. Remote Household Grocery Listing & Shared Custom Items
-   ========================================================================== */
-
-:root {
-  --macro-protein: #00476c;
-  --macro-carbs: #d98a2b;
-  --macro-fat: #4b8f74;
-  --swipe-pass: #c64545;
-  --swipe-pass-bg: #fdf1f1;
-  --swipe-like: #1b6b4a;
-  --swipe-like-bg: #e7f5ee;
-}
+/* Feature-Specific Geometry ONLY — Swipe Deck, Inline List Rows & Custom Household Items
+   (All colors, radii, typography, and flat surfaces come strictly from tokens.css & base.css) */
 
 /* ==========================================================================
-   1. COMPACT PHASE BANNER & LIVE DAILY MINI METER
+   1. MAALTIJDEN — SWIPE HOME LAYOUT
    ========================================================================== */
 .screen--swipe-home {
-  padding: 6px 18px 12px;
-}
-
-.phase-banner--compact {
-  min-height: 36px;
-  padding: 6px 12px;
-  margin-bottom: 6px;
-  align-items: center;
-}
-
-.phase-banner--compact .phase-banner__info {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.phase-banner--compact .phase-banner__label {
-  display: none;
-}
-
-.phase-banner--compact .phase-banner__value {
-  font-size: 13.5px;
-}
-
-.daily-mini-meter {
-  width: 100%;
-  display: block;
-  text-align: left;
-  background: #f5f9fc;
-  border: 1px solid rgba(0, 71, 108, 0.22);
-  border-radius: 11px;
-  padding: 7px 11px;
-  margin-bottom: 8px;
-  transition: background-color 160ms ease, transform 120ms ease;
-}
-
-.daily-mini-meter:hover {
-  background: #eaf3f9;
-}
-
-.daily-mini-meter:active {
-  transform: scale(0.99);
-}
-
-.daily-mini-meter--success {
-  background: #ecf7f1;
-  border-color: rgba(27, 107, 74, 0.35);
-}
-
-.daily-mini-meter__top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.daily-mini-meter__label {
-  font-size: 13px;
-  color: var(--color-primary);
-}
-
-.daily-mini-meter__kcal {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-accent);
-  white-space: nowrap;
-}
-
-.daily-mini-meter__track {
-  width: 100%;
-  height: 7px;
-  background: rgba(0, 71, 108, 0.12);
-  border-radius: 999px;
-  overflow: hidden;
-  margin-bottom: 5px;
-}
-
-.daily-mini-meter__fill {
-  display: block;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #016599, #00476c);
-  transition: width 320ms var(--ease-smooth);
-}
-
-.daily-mini-meter--success .daily-mini-meter__fill {
-  background: linear-gradient(90deg, #278a60, #1b6b4a);
-}
-
-.daily-mini-meter__hint {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.25;
-  color: var(--color-primary);
-  opacity: 0.88;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* ==========================================================================
-   2. PROTEIN-FIRST TABS (Replaces Breakfast / Lunch / Dinner / Snack)
-   ========================================================================== */
-.recipes__title-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.recipes__title-row .recipes__heading {
-  margin: 0 0 0 2px;
-  font-size: 19px;
-}
-
-.recipes__list-link {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  padding: 2px 4px;
-}
-
-.protein-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.protein-tab {
-  min-height: 48px;
-  background: var(--color-surface);
-  border: 1px solid rgba(0, 71, 108, 0.14);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 2px 6px rgba(0, 71, 108, 0.08);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  padding: 4px 3px;
-  color: var(--color-primary);
-  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  padding-bottom: 12px;
 }
 
-.protein-tab:hover {
-  background: rgba(219, 233, 241, 0.45);
+.meals-topbar {
+  margin-bottom: 4px;
 }
 
-.protein-tab:active {
-  transform: scale(0.96);
+.protein-rail {
+  margin: 10px 0 12px;
 }
 
-.protein-tab.is-active {
-  background: var(--color-surface-active);
-  border-color: var(--color-primary);
-  box-shadow: 0 3px 8px rgba(0, 71, 108, 0.16);
-}
-
-.protein-tab__icon {
-  height: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 2px;
-}
-
-.protein-tab__label {
-  font-size: 12.5px;
+.ifso-tag {
+  font-size: var(--text-micro);
   font-weight: 700;
-  line-height: 1.1;
-}
-
-.protein-tab__sub {
-  font-size: 10.5px;
-  font-weight: 500;
+  letter-spacing: 0.04em;
   color: var(--color-accent);
-  white-space: nowrap;
+  text-transform: uppercase;
 }
 
 /* ==========================================================================
-   3. TINDER-STYLE SWIPE CARD STACK
+   2. HERO SWIPE DECK STAGE (Expansive food photography, zero corner badge soup)
    ========================================================================== */
-.swipe-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 2px 6px;
-}
-
-.swipe-header__label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-text-muted);
-}
-
-.swipe-header__counter {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--color-primary);
-  background: var(--color-surface-active);
-  padding: 2px 9px;
-  border-radius: 999px;
-}
-
 .swipe-stage {
   position: relative;
   width: 100%;
-  height: 278px;
+  flex: 1 1 auto;
+  min-height: 368px;
+  max-height: 430px;
   margin-bottom: 12px;
-  user-select: none;
   touch-action: pan-y;
 }
 
@@ -242,78 +44,85 @@
   position: absolute;
   inset: 0;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-border);
-  border-radius: 18px;
-  box-shadow: 0 10px 24px rgba(0, 71, 108, 0.14);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  user-select: none;
   will-change: transform, opacity;
-  transform-origin: center 80%;
 }
 
 .swipe-card--top {
   z-index: 3;
   cursor: grab;
+  box-shadow: var(--shadow-float);
 }
 
 .swipe-card--top:active {
   cursor: grabbing;
 }
 
+/* Back deck cards stay clean & opaque — prevents text ghosting during swipes */
 .swipe-card--second {
   z-index: 2;
-  transform: translate3d(0, 10px, 0) scale(0.95);
-  opacity: 0.92;
+  transform: translate3d(0, 8px, 0) scale(0.96);
   pointer-events: none;
+  background: var(--color-surface-subtle);
 }
 
 .swipe-card--third {
   z-index: 1;
-  transform: translate3d(0, 19px, 0) scale(0.9);
-  opacity: 0.72;
+  transform: translate3d(0, 14px, 0) scale(0.92);
   pointer-events: none;
+  background: var(--color-surface-subtle);
 }
 
-/* Live Tinder Swipe Stamps */
+.swipe-card--second > *,
+.swipe-card--third > * {
+  visibility: hidden;
+}
+
+/* Drag Feedback Stamps (Invisible at rest) */
 .swipe-stamp {
   position: absolute;
-  top: 18px;
+  top: 16px;
   z-index: 10;
-  padding: 6px 14px;
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  border: 3px solid currentColor;
-  background: rgba(255, 255, 255, 0.94);
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-meta);
+  font-weight: 700;
+  letter-spacing: 0.06em;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 80ms linear;
+  background: var(--color-surface);
 }
 
 .swipe-stamp--like {
-  left: 16px;
-  color: var(--swipe-like);
+  left: 14px;
+  color: var(--color-success);
+  border: 2px solid var(--color-success);
   transform: rotate(-10deg);
 }
 
 .swipe-stamp--pass {
-  right: 16px;
-  color: var(--swipe-pass);
+  right: 14px;
+  color: var(--color-danger);
+  border: 2px solid var(--color-danger);
   transform: rotate(10deg);
 }
 
+/* Hero Photo Media (~55% of card height, unobstructed) */
 .swipe-card__media {
   position: relative;
-  height: 102px;
-  flex: 0 0 102px;
+  flex: 1 1 auto;
+  min-height: 175px;
   background: var(--color-surface-media);
   overflow: hidden;
 }
 
 .swipe-card__media--light {
-  background: #f6f9fb;
+  background: var(--color-surface-subtle);
 }
 
 .swipe-card__media--warm {
@@ -327,278 +136,127 @@
   pointer-events: none;
 }
 
-.swipe-card__badges {
+.swipe-card__img--rotate {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 180%;
+  transform: translate(-50%, -50%) rotate(90deg);
+  object-fit: cover;
+}
+
+.swipe-card__saved-dot {
   position: absolute;
   top: 10px;
-  left: 10px;
   right: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  pointer-events: none;
-}
-
-.protein-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #ffffff;
-  background: var(--color-primary);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-}
-
-.protein-pill--hoog {
-  background: #00476c;
-}
-
-.protein-pill--gemiddeld {
-  background: #016599;
-}
-
-.protein-pill--licht {
-  background: #3d7a64;
-}
-
-.time-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--color-primary);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-}
-
-.swipe-card__saved-pill {
-  position: absolute;
-  left: 10px;
-  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
   background: var(--color-success);
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-}
-
-.ifso-source-pill {
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(0, 71, 108, 0.22);
-  color: var(--color-primary);
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 999px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  pointer-events: none;
-}
-
-.plate-header__eyebrow-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.plate-source-badge {
+  color: var(--color-white);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--color-surface-active);
-  border: 1px solid rgba(0, 71, 108, 0.2);
-  color: var(--color-primary);
-  font-size: 11px;
-  font-weight: 700;
+  justify-content: center;
 }
 
+/* Calm Card Body */
 .swipe-card__body {
-  flex: 1 1 auto;
-  padding: 8px 11px 8px;
+  flex: 0 0 auto;
+  padding: 12px 14px 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 3px;
+  gap: 10px;
+  background: var(--color-surface);
 }
 
-.swipe-card__title-row {
+.swipe-card__head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .swipe-card__title {
   margin: 0;
-  font-size: 16.5px;
+  font-size: var(--text-heading);
   font-weight: 700;
-  line-height: 1.15;
   color: var(--color-primary);
+  line-height: 1.2;
 }
 
-.swipe-card__kcal-badge {
-  flex-shrink: 0;
-  background: #eef5f9;
-  border: 1px solid rgba(0, 71, 108, 0.18);
-  color: var(--color-primary);
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.swipe-card__desc {
+.swipe-card__meta {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.25;
-  color: var(--color-primary);
-  opacity: 0.85;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Easy Macro Box (Zero Label Math) */
-.easy-macro-box {
-  background: #f5f9fc;
-  border: 1px solid rgba(0, 71, 108, 0.14);
-  border-radius: 10px;
-  padding: 6px 9px;
+.swipe-card__macros {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-}
-
-.easy-macro-box__headline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 6px;
-  flex-wrap: wrap;
 }
 
-.easy-macro-box__tag {
-  font-size: 11.5px;
+.swipe-card__macro-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.swipe-card__protein-val {
+  font-size: var(--text-body);
   font-weight: 700;
   color: var(--color-primary);
-  background: var(--color-surface-active);
-  padding: 2px 7px;
-  border-radius: 6px;
 }
 
-.easy-macro-box__goal {
-  font-size: 11.5px;
-  font-weight: 600;
+.swipe-card__goal-pct {
+  font-size: var(--text-micro);
+  font-weight: 700;
   color: var(--color-success);
 }
 
-.macro-bar {
-  width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  overflow: hidden;
-  display: flex;
-  gap: 2px;
-  background: rgba(0, 71, 108, 0.08);
-}
-
-.macro-bar__seg {
-  display: block;
-  height: 100%;
-  min-width: 4%;
-  transition: width 260ms ease;
-}
-
-.macro-bar__seg--protein {
-  background: var(--macro-protein);
-}
-
-.macro-bar__seg--carbs {
-  background: var(--macro-carbs);
-}
-
-.macro-bar__seg--fat {
-  background: var(--macro-fat);
-}
-
-.macro-chips {
+.swipe-card__inspect {
+  margin: 2px -14px 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-border-subtle);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-}
-
-.macro-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--color-primary);
-}
-
-.macro-chip__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.macro-chip--protein .macro-chip__dot {
-  background: var(--macro-protein);
-}
-
-.macro-chip--carbs .macro-chip__dot {
-  background: var(--macro-carbs);
-}
-
-.macro-chip--fat .macro-chip__dot {
-  background: var(--macro-fat);
-}
-
-.swipe-card__inspect-link {
-  align-self: flex-start;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: var(--text-meta);
+  font-weight: 500;
   color: var(--color-accent);
+  transition: background-color 140ms ease;
+}
+
+.swipe-card__inspect:hover {
+  background: var(--color-surface-subtle);
+}
+
+/* Tactile Swipe Action Dock */
+.swipe-controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
   padding: 2px 0;
 }
 
-.swipe-card__inspect-link:hover {
-  text-decoration: underline;
-}
-
-/* Circular Tinder Controls */
-.swipe-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding-top: 2px;
-}
-
 .swipe-btn {
-  display: flex;
-  flex-direction: column;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  border-radius: 16px;
-  transition: transform 140ms var(--ease-spring), background-color 150ms ease, opacity 150ms ease;
+  transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .swipe-btn:active:not(:disabled) {
-  transform: scale(0.92);
+  transform: scale(0.93);
 }
 
 .swipe-btn:disabled {
@@ -606,796 +264,280 @@
   cursor: not-allowed;
 }
 
-.swipe-btn__glyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  font-weight: 800;
-  box-shadow: 0 4px 12px rgba(0, 71, 108, 0.14);
+.swipe-btn--pass {
+  width: 52px;
+  height: 52px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-danger);
 }
 
-.swipe-btn--pass .swipe-btn__glyph {
-  width: 48px;
-  height: 48px;
-  font-size: 20px;
-  color: var(--swipe-pass);
-  background: var(--swipe-pass-bg);
-  border: 2px solid rgba(198, 69, 69, 0.35);
+.swipe-btn--pass:hover {
+  background: var(--color-danger-tint);
+  border-color: var(--color-danger);
 }
 
-.swipe-btn--undo .swipe-btn__glyph {
-  width: 38px;
-  height: 38px;
-  font-size: 16px;
+.swipe-btn--undo {
+  width: 40px;
+  height: 40px;
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
   color: var(--color-primary);
-  background: #f1f6fa;
-  border: 1.5px solid rgba(0, 71, 108, 0.25);
 }
 
-.swipe-btn--like .swipe-btn__glyph {
-  width: 48px;
-  height: 48px;
-  font-size: 22px;
-  color: #ffffff;
-  background: var(--swipe-like);
-  border: 2px solid var(--swipe-like);
+.swipe-btn--undo:hover:not(:disabled) {
+  background: var(--color-surface-active);
 }
 
-.swipe-btn__caption {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--color-primary);
+.swipe-btn--like {
+  width: 52px;
+  height: 52px;
+  background: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-white);
+}
+
+.swipe-btn--like:hover {
+  background: var(--color-primary-hover);
 }
 
 /* Empty Deck State */
 .swipe-empty {
-  background: #f5f9fc;
-  border: 1.5px dashed rgba(0, 71, 108, 0.3);
-  border-radius: 18px;
+  background: var(--color-surface-subtle);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
   padding: 28px 18px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-}
-
-.swipe-empty--compact {
-  padding: 20px 16px;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .swipe-empty__icon {
-  font-size: 38px;
-  line-height: 1;
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
 }
 
 .swipe-empty__title {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--text-heading);
   font-weight: 700;
   color: var(--color-primary);
 }
 
 .swipe-empty__text {
-  margin: 0 0 6px;
-  font-size: 14px;
+  margin: 0 0 8px;
+  font-size: var(--text-meta);
   line-height: 1.4;
-  color: var(--color-primary);
-  opacity: 0.85;
+  color: var(--color-text-muted);
 }
 
 .swipe-empty__actions {
   width: 100%;
   display: flex;
-  flex-direction: column;
   gap: 8px;
 }
 
 /* ==========================================================================
-   4. LIST VIEW (OTHER RECIPES) — PROTEIN CHIPS + REMOVE ONE AT A TIME
+   3. INLINE MAALTIJDEN LIST VIEW
    ========================================================================== */
-.other-recipes__topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.restore-link {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-accent);
-  text-decoration: underline;
-  padding: 4px 6px;
-}
-
-.filter-chip-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-bottom: 18px;
-}
-
-.filter-chip {
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 71, 108, 0.25);
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font-size: 13px;
-  font-weight: 600;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.filter-chip.is-active {
-  background: var(--color-primary);
-  color: #ffffff;
-  border-color: var(--color-primary);
-}
-
-.recipe-row-wrap {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-}
-
-.recipe-row-wrap .recipe-row {
-  flex: 1 1 auto;
-  min-height: 102px;
-  padding: 10px 12px;
-}
-
-.recipe-row__quick-actions {
+.recipe-list {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  flex-shrink: 0;
+  gap: 10px;
 }
 
-.row-icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+.recipe-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 8px;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font-size: 17px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 140ms ease, transform 120ms ease;
+  border-radius: var(--radius-md);
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-.row-icon-btn:active {
-  transform: scale(0.92);
+.recipe-row:hover {
+  border-color: var(--color-border-strong);
 }
 
-.row-icon-btn.is-added {
-  background: var(--color-success);
-  border-color: var(--color-success);
-  color: #ffffff;
-}
-
-.row-icon-btn--remove {
-  border-color: rgba(198, 69, 69, 0.35);
-  color: var(--swipe-pass);
-  background: var(--swipe-pass-bg);
-  font-size: 14px;
-}
-
-/* ==========================================================================
-   5. EXPLODED PLATE EASY NUTRITION CARD & INGREDIENT PORTION MATH
-   ========================================================================== */
-.ingredient-drawer__nutrition {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 7px 10px;
-  margin-top: 8px;
-  border-radius: 9px;
-  background: #edf5fa;
-  font-size: 12px;
-  color: var(--color-primary);
-}
-
-.ingredient-drawer__nutr-label {
-  opacity: 0.85;
-}
-
-.plate-nutrition-card {
-  margin-top: 14px;
-  background: #f5f9fc;
-  border: 1px solid rgba(0, 71, 108, 0.22);
-  border-radius: 14px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.plate-nutrition-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.plate-nutrition-card__eyebrow {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.plate-nutrition-card__headline {
-  margin: 2px 0 0;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--color-primary);
-}
-
-.plate-nutrition-card__pct {
-  flex-shrink: 0;
-  background: var(--color-success-tint);
-  color: var(--color-success);
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.plate-nutrition-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.plate-nutr-pill {
-  background: #ffffff;
-  border-radius: 10px;
-  padding: 7px 6px;
-  text-align: center;
-  border: 1px solid rgba(0, 71, 108, 0.12);
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.plate-nutr-pill--protein {
-  border-top: 3px solid var(--macro-protein);
-}
-
-.plate-nutr-pill--carbs {
-  border-top: 3px solid var(--macro-carbs);
-}
-
-.plate-nutr-pill--fat {
-  border-top: 3px solid var(--macro-fat);
-}
-
-.plate-nutr-pill__val {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--color-primary);
-}
-
-.plate-nutr-pill__name {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--color-primary);
-}
-
-.plate-nutr-pill__why {
-  font-size: 10.5px;
-  color: var(--color-text-muted);
-}
-
-.plate-nutrition-card__note {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.35;
-  color: var(--color-primary);
-}
-
-/* ==========================================================================
-   6. REMOTE HOUSEHOLD GROCERY SYNC & DAILY NUTRITION SUMMARY (SHOPPING)
-   ========================================================================== */
-.household-card {
-  background: #f5f9fc;
-  border: 1px solid rgba(0, 71, 108, 0.25);
-  border-radius: 14px;
-  padding: 12px 13px;
-  margin-bottom: 14px;
-}
-
-.household-card--connected {
-  background: #edf7f2;
-  border-color: rgba(27, 107, 74, 0.4);
-}
-
-.household-card__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.household-card__info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.recipe-row__main {
+  flex: 1 1 auto;
   min-width: 0;
-}
-
-.household-card__title {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-primary);
+  gap: 12px;
+  text-align: left;
 }
 
-.household-card__sub {
-  font-size: 12px;
-  color: var(--color-primary);
-  opacity: 0.78;
+.recipe-row__thumb {
+  position: relative;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-media);
 }
 
-.sync-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
+.recipe-row__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.sync-dot--live {
-  background: #1b8f5a;
-  box-shadow: 0 0 0 3px rgba(27, 143, 90, 0.2);
-}
-
-.sync-dot--syncing {
-  background: #d98a2b;
-  animation: pulseSync 900ms ease-in-out infinite;
-}
-
-@keyframes pulseSync {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
-
-.household-pill-btn {
-  flex-shrink: 0;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.household-pill-btn--ghost {
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--color-primary);
-  border: 1px solid rgba(0, 71, 108, 0.25);
-}
-
-.household-quick-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.household-chip-btn {
-  flex: 1;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid rgba(27, 107, 74, 0.28);
-  color: var(--color-primary);
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.household-drawer {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(0, 71, 108, 0.14);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.household-field {
+.recipe-row__info {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.household-field__label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-primary);
-}
-
-.household-input {
-  width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid rgba(0, 71, 108, 0.35);
-  border-radius: 10px;
-  background: #ffffff;
-  color: var(--color-primary);
-  font-size: 14px;
-}
-
-.household-input--code {
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-
-.household-btn-sm {
-  min-height: 42px;
-  font-size: 15px;
-}
-
-.household-divider {
-  text-align: center;
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-.household-join-row {
-  display: flex;
-  gap: 8px;
-}
-
-.household-btn-join {
-  width: auto;
-  min-width: 88px;
-  min-height: 40px;
-  font-size: 14px;
-  padding: 8px 14px;
-}
-
-.household-drawer__hint {
+.recipe-row__title {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--color-primary);
-}
-
-.household-leave-btn {
-  align-self: flex-start;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--swipe-pass);
-  text-decoration: underline;
-  padding: 2px 0;
-}
-
-/* Nutrition Summary Card on Shopping Screen */
-.nutrition-summary-card {
-  background: #ffffff;
-  border: 1.5px solid var(--color-border);
-  border-radius: 14px;
-  padding: 13px 14px;
-  margin-bottom: 16px;
-  box-shadow: 0 4px 12px rgba(0, 71, 108, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.nutrition-summary-card--success {
-  border-color: var(--color-success);
-}
-
-.nutrition-summary__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.nutrition-summary__eyebrow {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-accent);
-}
-
-.nutrition-summary__title {
-  margin: 2px 0 0;
-  font-size: 17px;
+  font-size: var(--text-body);
   font-weight: 700;
   color: var(--color-primary);
+  line-height: 1.25;
 }
 
-.nutrition-goal-toggle {
-  flex-shrink: 0;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--color-surface-active);
-  color: var(--color-primary);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.goal-stepper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #f5f9fc;
-  border-radius: 10px;
-  padding: 7px 10px;
-}
-
-.goal-stepper__label {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--color-primary);
-}
-
-.goal-stepper__controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.goal-step-btn {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid var(--color-border);
-  color: var(--color-primary);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.goal-stepper__val {
-  font-size: 13.5px;
-  min-width: 42px;
-  text-align: center;
-}
-
-.nutrition-meters {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.nutrition-meter__row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 12.5px;
-  margin-bottom: 4px;
-}
-
-.nutrition-meter__name {
-  font-weight: 600;
-  color: var(--color-primary);
-}
-
-.nutrition-meter__val {
-  color: var(--color-primary);
-}
-
-.nutrition-meter__track {
-  width: 100%;
-  height: 8px;
-  background: rgba(0, 71, 108, 0.1);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.nutrition-meter__fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  transition: width 300ms var(--ease-smooth);
-}
-
-.nutrition-meter__fill--protein {
-  background: var(--macro-protein);
-}
-
-.nutrition-meter__fill--kcal {
-  background: var(--macro-carbs);
-}
-
-.macro-chips--summary {
-  padding-top: 2px;
-}
-
-.nutrition-summary__tip {
+.recipe-row__meta {
   margin: 0;
-  padding: 8px 10px;
-  border-radius: 9px;
-  background: #f5f9fc;
-  font-size: 12.5px;
-  line-height: 1.35;
+  font-size: var(--text-micro);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.recipe-row__meta strong {
   color: var(--color-primary);
 }
 
-.nutrition-summary-card--success .nutrition-summary__tip {
-  background: var(--color-success-tint);
-  color: var(--color-success);
-  font-weight: 600;
-}
-
-.shopping-meal-card__macros {
-  font-size: 12px;
-  color: var(--color-text-muted);
+.recipe-row__bar {
+  height: 3px;
+  max-width: 140px;
   margin-top: 2px;
 }
 
-/* Extra Shared Household Groceries */
-.custom-items-box {
-  width: 100%;
-  margin-top: 20px;
-  text-align: left;
-  background: #f7fafc;
-  border: 1px solid rgba(0, 71, 108, 0.16);
-  border-radius: 14px;
-  padding: 12px 13px;
+.row-toggle-btn {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.custom-items-box .ingredient-group__title {
-  margin: 0 0 8px;
-  font-size: 15px;
+.row-toggle-btn:hover {
+  background: var(--color-surface-active);
+  border-color: var(--color-border-strong);
 }
 
-.custom-items-empty {
-  margin: 0 0 10px;
-  font-size: 12.5px;
-  color: var(--color-text-muted);
+.row-toggle-btn.is-added {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-white);
 }
 
+.list-restore-bar {
+  margin-top: 12px;
+  text-align: center;
+}
+
+/* ==========================================================================
+   4. EXTRA HOUSEHOLD ITEMS (Seamless inside Boodschappen)
+   ========================================================================== */
 .custom-item-list {
   list-style: none;
   margin: 0 0 10px;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
 .custom-item-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: #ffffff;
-  border: 1px solid rgba(0, 71, 108, 0.16);
-  border-radius: 10px;
-  padding: 6px 8px;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.custom-item-row.is-checked {
-  opacity: 0.65;
-  background: #eef6f1;
+.custom-item-row:last-child {
+  border-bottom: none;
 }
 
 .custom-item-row.is-checked .custom-item-row__name {
   text-decoration: line-through;
+  color: var(--color-text-muted);
 }
 
 .custom-item-row__main {
   flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   text-align: left;
 }
 
-.custom-item-row__check {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  border: 1.5px solid var(--color-border);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 800;
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.custom-item-row.is-checked .custom-item-row__check {
-  background: var(--color-success);
-  border-color: var(--color-success);
-}
-
 .custom-item-row__text {
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 1px;
 }
 
 .custom-item-row__name {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-body);
+  font-weight: 500;
   color: var(--color-primary);
+  line-height: 1.25;
 }
 
 .custom-item-row__meta {
-  font-size: 11px;
+  font-size: var(--text-micro);
   color: var(--color-text-muted);
 }
 
 .custom-item-row__del {
+  flex: 0 0 28px;
   width: 28px;
   height: 28px;
-  font-size: 18px;
+  border-radius: var(--radius-pill);
   color: var(--color-text-muted);
-  border-radius: 8px;
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .custom-item-row__del:hover {
-  color: var(--swipe-pass);
-  background: var(--swipe-pass-bg);
+  background: var(--color-surface-subtle);
+  color: var(--color-primary);
 }
 
 .custom-item-form {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .custom-item-form__name {
-  height: 38px;
-  font-size: 13.5px;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .custom-item-form__btn {
-  flex-shrink: 0;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: var(--color-primary);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-/* Store Mode Remote Household Sync Pill */
-.store__topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.store__topbar .back-btn {
-  margin-bottom: 0;
-}
-
-.store-sync-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: #edf7f2;
-  border: 1px solid rgba(27, 107, 74, 0.35);
-  color: var(--color-primary);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.product-card--custom {
-  min-height: 66px;
-  padding: 10px 14px 10px 16px;
+  width: auto;
+  flex: 0 0 auto;
 }

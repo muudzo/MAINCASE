@@ -160,7 +160,7 @@
       code,
       memberName: cleanName,
       syncStatus: 'syncing',
-      panelOpen: true
+      panelOpen: false
     });
 
     const payload = buildPayload(code, cleanName);

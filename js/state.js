@@ -3,23 +3,26 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'exploding_plate_state_exp_v1';
+  const STORAGE_KEY = 'exploding_plate_state_exp_v2';
 
   const DEFAULT_STATE = {
     screen: 'welcome',
     history: [],
     phaseId: 'fase-1',
     pendingPhaseId: 'fase-1',
+    phaseConfirmed: false,
     activeProteinTier: 'all', // 'all' | 'hoog' | 'gemiddeld' | 'licht'
+    recipesViewMode: 'swipe', // 'swipe' | 'list'
     selectedRecipeId: 'drinkyoghurt',
-    otherRecipesFilter: 'all', // 'all' | 'hoog' | 'gemiddeld' | 'licht'
-    dismissedRecipeIds: [], // recipes removed one at a time from swipe deck
-    swipeHistory: [], // [{ type: 'dismiss' | 'like', recipeId }]
+    dismissedRecipeIds: [], // recipes explicitly dismissed (hidden from deck & list)
+    swipedRightIds: [], // recipes swiped right in deck (still shown as added in list!)
+    swipeHistory: [], // [{ type: 'dismiss' | 'like', recipeId, wasAlreadyAdded }]
     customProteinGoal: null, // null = smart phase default
+    activeSheet: null, // null | 'phase' | 'nutrition' | 'household' | 'cook-ingredients'
     plateExploded: false,
     selectedIngredientId: null,
     shoppingMealIds: [],
-    shoppingViewMode: 'meals', // 'meals' | 'ingredients'
+    shoppingViewMode: 'ingredients', // 'ingredients' | 'meals'
     selectedStore: 'ah', // 'ah' | 'jumbo'
     storeCompactMode: false,
     checkedProductIds: [],
@@ -35,13 +38,14 @@
     activeCookingRecipeId: null,
     cookingMode: 'list',
     cookingStepIndex: 0,
+    cookingReturnScreen: null,
     cookedRecipeIds: [],
     completedCookSteps: {}
   };
 
   function loadPersisted() {
     try {
-      const raw = global.localStorage.getItem(STORAGE_KEY);
+      const raw = global.localStorage.getItem(STORAGE_KEY) || global.localStorage.getItem('exploding_plate_state_exp_v1');
       if (!raw) return {};
       const parsed = JSON.parse(raw);
       return typeof parsed === 'object' && parsed !== null ? parsed : {};
@@ -54,9 +58,12 @@
     try {
       const toSave = {
         phaseId: state.phaseId,
+        phaseConfirmed: Boolean(state.phaseConfirmed),
         activeProteinTier: state.activeProteinTier,
+        recipesViewMode: state.recipesViewMode,
         selectedRecipeId: state.selectedRecipeId,
         dismissedRecipeIds: state.dismissedRecipeIds,
+        swipedRightIds: state.swipedRightIds,
         customProteinGoal: state.customProteinGoal,
         shoppingMealIds: state.shoppingMealIds,
         shoppingViewMode: state.shoppingViewMode,
@@ -68,7 +75,7 @@
           code: (state.household && state.household.code) || '',
           memberName: (state.household && state.household.memberName) || 'Ik',
           panelOpen: false,
-          syncStatus: (state.household && state.household.code) ? 'synced' : 'idle',
+          syncStatus: state.household && state.household.code ? 'synced' : 'idle',
           lastSyncedAt: (state.household && state.household.lastSyncedAt) || null,
           lastUpdatedBy: (state.household && state.household.lastUpdatedBy) || ''
         },
@@ -83,11 +90,15 @@
   }
 
   const persisted = loadPersisted();
+  const initialScreen = persisted.phaseConfirmed ? 'recipes' : 'welcome';
   const state = Object.assign({}, DEFAULT_STATE, persisted, {
-    screen: 'welcome',
+    screen: initialScreen,
     history: [],
     pendingPhaseId: persisted.phaseId || DEFAULT_STATE.phaseId,
     swipeHistory: [],
+    activeSheet: null,
+    cookingReturnScreen: null,
+    swipedRightIds: Array.isArray(persisted.swipedRightIds) ? persisted.swipedRightIds : [],
     household: Object.assign({}, DEFAULT_STATE.household, persisted.household || {}, {
       panelOpen: false
     })
@@ -123,16 +134,32 @@
     notify(options);
   }
 
+  function openSheet(sheetName) {
+    state.activeSheet = sheetName || null;
+    notify();
+  }
+
+  function closeSheet() {
+    if (!state.activeSheet) return;
+    state.activeSheet = null;
+    notify();
+  }
+
   function updateHouseholdMeta(patch) {
     state.household = Object.assign({}, state.household, patch);
     notify();
   }
 
   function navigate(nextScreen, patch) {
-    if (state.screen && state.screen !== nextScreen) {
+    const resolvedScreen = nextScreen === 'other-recipes' ? 'recipes' : nextScreen;
+    if (state.screen && state.screen !== resolvedScreen) {
       state.history = state.history.slice(-10).concat(state.screen);
     }
-    state.screen = nextScreen;
+    state.screen = resolvedScreen;
+    state.activeSheet = null;
+    if (nextScreen === 'other-recipes') {
+      state.recipesViewMode = 'list';
+    }
     if (patch) {
       Object.assign(state, patch);
     }
@@ -140,18 +167,22 @@
   }
 
   function goBack(fallbackScreen) {
+    state.activeSheet = null;
     const prev = state.history.pop();
     state.screen = prev || fallbackScreen || 'recipes';
     notify();
   }
 
-  /* Swipe Deck Actions */
+  /* Swipe Deck Actions (Swiped-right meals are tracked separately from dismissed meals) */
   function getActiveSwipeDeck(phaseId, tierId) {
     const pId = phaseId || state.phaseId;
     const tId = tierId || state.activeProteinTier || 'all';
     const allMatching = global.AppData.getRecipesForPhaseAndProtein(pId, tId);
-    const dismissed = new Set(state.dismissedRecipeIds || []);
-    return allMatching.filter((r) => !dismissed.has(r.id));
+    const hiddenInDeck = new Set([
+      ...(state.dismissedRecipeIds || []),
+      ...(state.swipedRightIds || [])
+    ]);
+    return allMatching.filter((r) => !hiddenInDeck.has(r.id));
   }
 
   function dismissRecipe(recipeId) {
@@ -169,9 +200,11 @@
     if (!wasAlreadyAdded) {
       state.shoppingMealIds = state.shoppingMealIds.concat(recipeId);
     }
-    if (!state.dismissedRecipeIds.includes(recipeId)) {
-      state.dismissedRecipeIds = state.dismissedRecipeIds.concat(recipeId);
+    if (!state.swipedRightIds.includes(recipeId)) {
+      state.swipedRightIds = state.swipedRightIds.concat(recipeId);
     }
+    /* Ensure liked recipe is never marked dismissed */
+    state.dismissedRecipeIds = state.dismissedRecipeIds.filter((id) => id !== recipeId);
     state.swipeHistory = state.swipeHistory.slice(-20).concat({
       type: 'like',
       recipeId,
@@ -184,20 +217,27 @@
   function undoLastSwipe() {
     const last = state.swipeHistory.pop();
     if (!last) return null;
-    state.dismissedRecipeIds = state.dismissedRecipeIds.filter((id) => id !== last.recipeId);
     let removedFromShopping = false;
-    if (last.type === 'like' && !last.wasAlreadyAdded) {
-      state.shoppingMealIds = state.shoppingMealIds.filter((id) => id !== last.recipeId);
-      removedFromShopping = true;
+    if (last.type === 'like') {
+      state.swipedRightIds = state.swipedRightIds.filter((id) => id !== last.recipeId);
+      if (!last.wasAlreadyAdded) {
+        state.shoppingMealIds = state.shoppingMealIds.filter((id) => id !== last.recipeId);
+        removedFromShopping = true;
+      }
+    } else {
+      state.dismissedRecipeIds = state.dismissedRecipeIds.filter((id) => id !== last.recipeId);
     }
     notify({ syncHousehold: removedFromShopping });
     return last;
   }
 
-  function restoreDismissedRecipes(phaseId) {
+  function restoreDismissedRecipes(phaseId, options) {
     const targetPhase = phaseId || state.phaseId;
     const phaseIds = new Set(global.AppData.getRecipesForPhase(targetPhase).map((r) => r.id));
     state.dismissedRecipeIds = state.dismissedRecipeIds.filter((id) => !phaseIds.has(id));
+    if (!options || options.includeLiked !== false) {
+      state.swipedRightIds = state.swipedRightIds.filter((id) => !phaseIds.has(id));
+    }
     state.swipeHistory = [];
     notify();
   }
@@ -206,6 +246,7 @@
   function addMealToShopping(recipeId) {
     if (!state.shoppingMealIds.includes(recipeId)) {
       state.shoppingMealIds = state.shoppingMealIds.concat(recipeId);
+      state.dismissedRecipeIds = state.dismissedRecipeIds.filter((id) => id !== recipeId);
       notify({ syncHousehold: true });
       return true;
     }
@@ -214,6 +255,7 @@
 
   function removeMealFromShopping(recipeId) {
     state.shoppingMealIds = state.shoppingMealIds.filter((id) => id !== recipeId);
+    state.swipedRightIds = state.swipedRightIds.filter((id) => id !== recipeId);
     notify({ syncHousehold: true });
   }
 
@@ -264,6 +306,12 @@
     notify({ syncHousehold: true });
   }
 
+  function finishShopping() {
+    state.checkedProductIds = [];
+    state.customHouseholdItems = (state.customHouseholdItems || []).filter((it) => !it.checked);
+    notify({ syncHousehold: true });
+  }
+
   function applyRemoteHouseholdSnapshot(snapshot, mode) {
     if (!snapshot || typeof snapshot !== 'object') return;
     if (Array.isArray(snapshot.shoppingMealIds)) {
@@ -284,7 +332,7 @@
       lastSyncedAt: snapshot.updatedAt || new Date().toISOString(),
       lastUpdatedBy: snapshot.updatedBy || state.household.lastUpdatedBy || ''
     });
-    notify(); // deliberately no syncHousehold flag to avoid push loop
+    notify(); // no syncHousehold flag to avoid push loop
   }
 
   function toggleCookStep(recipeId, stepIndex) {
@@ -372,12 +420,15 @@
     Object.assign(state, DEFAULT_STATE, {
       history: [],
       dismissedRecipeIds: [],
+      swipedRightIds: [],
       swipeHistory: [],
       shoppingMealIds: [],
       checkedProductIds: [],
       customHouseholdItems: [],
       cookedRecipeIds: [],
       completedCookSteps: {},
+      activeSheet: null,
+      cookingReturnScreen: null,
       household: Object.assign({}, DEFAULT_STATE.household)
     });
     notify();
@@ -386,6 +437,8 @@
   global.AppState = {
     getState,
     setState,
+    openSheet,
+    closeSheet,
     updateHouseholdMeta,
     subscribe,
     subscribeGroceryMutations,
@@ -403,6 +456,7 @@
     addCustomHouseholdItem,
     toggleCustomHouseholdItem,
     removeCustomHouseholdItem,
+    finishShopping,
     applyRemoteHouseholdSnapshot,
     toggleCookStep,
     markRecipeCooked,
