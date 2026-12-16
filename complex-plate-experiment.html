@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exploding Plate — Complex Meals Experiment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css?v=20" />
+  <link rel="stylesheet" href="css/base.css?v=20" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #eef3f7;
+      font-family: var(--font-sans, 'Roboto', sans-serif);
+      color: var(--color-text, #163042);
+    }
+
+    .exp-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 860px) {
+      .exp-shell {
+        grid-template-columns: 380px 1fr;
+        gap: 28px;
+      }
+    }
+
+    /* Controls & Trade-offs Panel */
+    .exp-panel {
+      background: #fff;
+      border: 1px solid var(--color-border, #d6e2ea);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 71, 108, 0.06);
+    }
+
+    .exp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dbe9f1;
+      color: #00476c;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .exp-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #00476c;
+    }
+
+    .exp-subtitle {
+      margin: 0 0 18px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #4d6778;
+    }
+
+    .exp-group-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #5b7485;
+      margin: 14px 0 8px;
+    }
+
+    .exp-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .exp-pill {
+      appearance: none;
+      border: 1.5px solid #c9dce7;
+      background: #f7fafc;
+      color: #00476c;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .exp-pill:hover {
+      border-color: #016599;
+      background: #edf5fa;
+    }
+
+    .exp-pill.is-active {
+      background: #00476c;
+      border-color: #00476c;
+      color: #fff;
+    }
+
+    .exp-notes {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e6eef3;
+    }
+
+    .exp-notes h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: #00476c;
+    }
+
+    .exp-notes p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #365061;
+    }
+
+    .exp-pros-cons {
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #365061;
+    }
+
+    /* Mobile Phone Frame */
+    .phone-frame {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 32px;
+      border: 6px solid #163042;
+      box-shadow: 0 20px 48px rgba(0, 42, 66, 0.16);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 700px;
+    }
+
+    .phone-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 6px;
+    }
+
+    .phone-header {
+      padding: 0 18px 8px;
+    }
+
+    .phone-header__meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: #5b7485;
+      margin-bottom: 2px;
+    }
+
+    .phone-header__title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: #00476c;
+      line-height: 1.15;
+    }
+
+    .action-pill {
+      appearance: none;
+      border: 1.5px solid #c9dce7;
+      background: #f4f9fc;
+      color: #00476c;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-pill.is-active {
+      background: #00476c;
+      border-color: #00476c;
+      color: #fff;
+    }
+
+    /* Stage */
+    .stage-wrap {
+      position: relative;
+      width: 354px;
+      height: 356px;
+      margin: 4px auto;
+      user-select: none;
+      overflow: visible;
+    }
+
+    .stage-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .stage-arc {
+      fill: none;
+      stroke: #00476c;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      opacity: 0;
+      transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, stroke 180ms ease;
+    }
+
+    .stage-arc--subtle {
+      stroke: #7aa6bf;
+      stroke-width: 1.6;
+      stroke-dasharray: 4 4;
+      stroke-dashoffset: 0;
+    }
+
+    .stage-wrap.is-exploded .stage-arc {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+
+    .stage-wrap.is-exploded .stage-arc--subtle {
+      opacity: 0.75;
+    }
+
+    .stage-arc.is-active {
+      stroke: #016599;
+      stroke-width: 3.2;
+    }
+
+    /* Center Medallion */
+    .center-plate {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 156px;
+      height: 156px;
+      border: 0;
+      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      transform: translate(-50%, -50%) scale(1);
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      z-index: 5;
+      filter: drop-shadow(0 10px 18px rgba(132, 92, 46, 0.22));
+    }
+
+    .stage-wrap.is-exploded .center-plate {
+      transform: translate(-50%, -50%) scale(0.76);
+    }
+
+    .center-plate__frame {
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #faf9f7;
+    }
+
+    .center-plate__img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .center-plate__mat {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    /* Orbit Nodes */
+    .orbit-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      z-index: 6;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.35);
+      transition:
+        transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 240ms ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .stage-wrap.is-exploded .orbit-node {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1);
+    }
+
+    .orbit-node__visual {
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 10px rgba(0, 45, 70, 0.14));
+      transition: transform 180ms ease;
+    }
+
+    .orbit-node:hover .orbit-node__visual,
+    .orbit-node.is-active .orbit-node__visual {
+      transform: scale(1.1);
+    }
+
+    .orbit-node__visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Cluster Collage Visual (Pattern A) */
+    .cluster-collage {
+      position: relative;
+      width: 68px;
+      height: 58px;
+    }
+
+    .cluster-collage__item {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #dbe9f1;
+      padding: 3px;
+      box-shadow: 0 4px 10px rgba(0, 45, 70, 0.14);
+      object-fit: contain;
+    }
+
+    .cluster-collage__item:nth-child(1) { left: 0; top: 8px; z-index: 3; }
+    .cluster-collage__item:nth-child(2) { left: 16px; top: 0; z-index: 2; }
+    .cluster-collage__item:nth-child(3) { left: 30px; top: 10px; z-index: 1; }
+
+    .cluster-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      z-index: 4;
+      background: #00476c;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #fff;
+    }
+
+    .orbit-node__label {
+      background: #dbe9f1;
+      color: #00476c;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+      max-width: 118px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(0, 45, 70, 0.08);
+    }
+
+    .orbit-node.is-active .orbit-node__label {
+      background: #00476c;
+      color: #fff;
+    }
+
+    .orbit-node__sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: #5b7485;
+    }
+
+    /* Compact Outer Halo Nodes (Pattern B) */
+    .orbit-node--mini .orbit-node__visual {
+      width: 34px;
+      height: 34px;
+      background: #f4f9fc;
+      border: 1.5px solid #c9dce7;
+      border-radius: 50%;
+      padding: 4px;
+    }
+
+    .orbit-node--mini.is-active .orbit-node__visual {
+      border-color: #00476c;
+      background: #dbe9f1;
+    }
+
+    .orbit-node--mini .orbit-node__label {
+      display: none;
+    }
+
+    /* Carousel Controls (Pattern C) */
+    .carousel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 18px 8px;
+    }
+
+    .carousel-btn {
+      appearance: none;
+      border: 1.5px solid #c9dce7;
+      background: #fff;
+      color: #00476c;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .carousel-btn:hover {
+      background: #eef5fa;
+    }
+
+    .carousel-indicator {
+      font-size: 12px;
+      font-weight: 700;
+      color: #00476c;
+    }
+
+    /* Inspection Drawer inside Phone */
+    .inspector-card {
+      margin: auto 16px 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #f4f9fc;
+      border: 1px solid #d6e4ed;
+    }
+
+    .inspector-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .inspector-card__title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #00476c;
+      margin: 0;
+    }
+
+    .inspector-card__meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: #016599;
+    }
+
+    .inspector-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .inspector-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #e1ebf2;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+
+    .inspector-row img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .inspector-row__name {
+      font-weight: 600;
+      color: #163042;
+      flex: 1;
+    }
+
+    .inspector-row__qty {
+      color: #5b7485;
+      font-size: 11.5px;
+    }
+
+    .inspector-row__protein {
+      background: #dbe9f1;
+      color: #00476c;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <main class="exp-shell">
+    <!-- Left Controls & Analysis -->
+    <section class="exp-panel">
+      <span class="exp-badge">Prototype Lab</span>
+      <h1 class="exp-title">Complex Exploding Plate</h1>
+      <p class="exp-subtitle">
+        Currently, <code>explodingPlate.js</code> slices meals to 4 ingredients. Here are 3 ways to scale the exact same tactile visual language to 6, 9, or 12+ ingredient meals on a 354px mobile stage.
+      </p>
+
+      <span class="exp-group-label">1. Kies maaltijd-complexiteit</span>
+      <div class="exp-pills" id="meal-pills"></div>
+
+      <span class="exp-group-label">2. Kies schalingspatroon</span>
+      <div class="exp-pills" id="pattern-pills"></div>
+
+      <div class="exp-notes" id="pattern-notes"></div>
+    </section>
+
+    <!-- Right Mobile Phone Preview -->
+    <section class="phone-frame" aria-label="Mobiele preview">
+      <div class="phone-topbar">
+        <span style="font-size:12px;font-weight:700;color:#5b7485;">EXPLODING PLATE LAB</span>
+        <button type="button" class="action-pill is-active" id="toggle-explode-btn">Samenvoegen</button>
+      </div>
+
+      <header class="phone-header">
+        <div class="phone-header__meta" id="meal-meta"></div>
+        <h2 class="phone-header__title" id="meal-title"></h2>
+      </header>
+
+      <div class="stage-wrap is-exploded" id="stage-wrap">
+        <svg class="stage-svg" id="stage-svg" viewBox="0 0 354 356"></svg>
+        <button type="button" class="center-plate" id="center-plate" aria-label="Bord ontploffen of samenvoegen">
+          <span class="center-plate__frame">
+            <img class="center-plate__img" id="center-plate-img" src="" alt="" />
+          </span>
+          <img class="center-plate__mat" src="assets/images/woven-mat-ring.webp" alt="" />
+        </button>
+        <div id="orbit-container"></div>
+      </div>
+
+      <div class="carousel-bar" id="carousel-bar" style="display:none;">
+        <button type="button" class="carousel-btn" id="carousel-prev">← Vorige</button>
+        <span class="carousel-indicator" id="carousel-indicator"></span>
+        <button type="button" class="carousel-btn" id="carousel-next">Volgende →</button>
+      </div>
+
+      <div class="inspector-card" id="inspector-card"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const MEALS = [
+        {
+          id: 'zalmsoep',
+          title: 'Romige Zalmsoep',
+          phase: 'Fase 2 · Zacht & gepureerd',
+          kcal: 360,
+          protein: 28,
+          image: 'assets/images/meal-ifso-zalm-soep.jpg',
+          ingredients: [
+            { id: 'zalm', name: 'Zalmfilet', qty: '120 g', protein: 24, group: 'Eiwitbron', tier: 'hero', img: 'assets/images/ingredients/ing-zalm.svg' },
+            { id: 'courgette', name: 'Courgette', qty: '150 g', protein: 2, group: 'Basis & Groente', tier: 'hero', img: 'assets/images/ingredients/ing-courgette.svg' },
+            { id: 'bouillon', name: 'Visbouillon', qty: '250 ml', protein: 1, group: 'Smaak & Binding', tier: 'mini', img: 'assets/images/ingredients/ing-bouillon.webp' },
+            { id: 'melk', name: 'Halfvolle melk', qty: '100 ml', protein: 3, group: 'Smaak & Binding', tier: 'hero', img: 'assets/images/ingredients/ing-melk.webp' },
+            { id: 'kwark', name: 'Magere kwark', qty: '40 g', protein: 4, group: 'Eiwitbron', tier: 'mini', img: 'assets/images/ingredients/ing-kwark.webp' },
+            { id: 'pompoen', name: 'Pompoenblokjes', qty: '80 g', protein: 1, group: 'Basis & Groente', tier: 'mini', img: 'assets/images/ingredients/ing-pompoen.webp' }
+          ]
+        },
+        {
+          id: 'stoof',
+          title: 'Marokkaanse Kikkererwtenstoof',
+          phase: 'Fase 2/3 · Eiwitrijk',
+          kcal: 430,
+          protein: 32,
+          image: 'assets/images/meal-ifso-marokkaanse-stoof.jpg',
+          ingredients: [
+            { id: 'kikkererwten', name: 'Kikkererwten', qty: '140 g', protein: 12, group: 'Eiwitbron', tier: 'hero', img: 'assets/images/ingredients/ing-kikkererwten.svg' },
+            { id: 'ei', name: 'Gepocheerd ei', qty: '2 stuks', protein: 13, group: 'Eiwitbron', tier: 'hero', img: 'assets/images/ingredients/ing-ei.svg' },
+            { id: 'passata', name: 'Tomatenpassata', qty: '200 g', protein: 2, group: 'Basis & Groente', tier: 'hero', img: 'assets/images/ingredients/ing-passata.webp' },
+            { id: 'courgette', name: 'Courgette', qty: '120 g', protein: 2, group: 'Basis & Groente', tier: 'mini', img: 'assets/images/ingredients/ing-courgette.svg' },
+            { id: 'pompoen', name: 'Pompoen', qty: '100 g', protein: 1, group: 'Basis & Groente', tier: 'mini', img: 'assets/images/ingredients/ing-pompoen.webp' },
+            { id: 'avocado', name: 'Avocado', qty: '40 g', protein: 1, group: 'Toppings & Vet', tier: 'hero', img: 'assets/images/ingredients/ing-avocado.svg' },
+            { id: 'bouillon', name: 'Groentebouillon', qty: '150 ml', protein: 0, group: 'Smaak & Binding', tier: 'mini', img: 'assets/images/ingredients/ing-bouillon.webp' },
+            { id: 'kwark', name: 'Yoghurt/kwark swirl', qty: '35 g', protein: 3, group: 'Toppings & Vet', tier: 'mini', img: 'assets/images/ingredients/ing-kwark.webp' },
+            { id: 'eiwitpoeder', name: 'Eiwitpoeder neutraal', qty: '10 g', protein: 8, group: 'Eiwitbron', tier: 'mini', img: 'assets/images/ingredients/ing-eiwitpoeder.svg' }
+          ]
+        },
+        {
+          id: 'vispastei',
+          title: 'Uitgebreide Vispastei',
+          phase: 'Fase 3 · Vaste voeding',
+          kcal: 495,
+          protein: 39,
+          image: 'assets/images/meal-ifso-vispastei.jpg',
+          ingredients: [
+            { id: 'kabeljauw', name: 'Kabeljauwfilet', qty: '100 g', protein: 18, group: 'Eiwitbron', tier: 'hero', img: 'assets/images/ingredients/ing-kabeljauw.svg' },
+            { id: 'zalm', name: 'Zalmfilet', qty: '70 g', protein: 14, group: 'Eiwitbron', tier: 'hero', img: 'assets/images/ingredients/ing-zalm.svg' },
+            { id: 'ei', name: 'Gekookt ei', qty: '1 stuk', protein: 7, group: 'Eiwitbron', tier: 'mini', img: 'assets/images/ingredients/ing-ei.svg' },
+            { id: 'pompoen', name: 'Zoete aardappel/pompoen', qty: '150 g', protein: 2, group: 'Basis & Groente', tier: 'hero', img: 'assets/images/ingredients/ing-pompoen.webp' },
+            { id: 'courgette', name: 'Courgette', qty: '90 g', protein: 1, group: 'Basis & Groente', tier: 'mini', img: 'assets/images/ingredients/ing-courgette.svg' },
+            { id: 'passata', name: 'Tomatenbasis', qty: '80 g', protein: 1, group: 'Basis & Groente', tier: 'mini', img: 'assets/images/ingredients/ing-passata.webp' },
+            { id: 'melk', name: 'Melk (saus)', qty: '120 ml', protein: 4, group: 'Smaak & Binding', tier: 'hero', img: 'assets/images/ingredients/ing-melk.webp' },
+            { id: 'bouillon', name: 'Visbouillon', qty: '100 ml', protein: 0, group: 'Smaak & Binding', tier: 'mini', img: 'assets/images/ingredients/ing-bouillon.webp' },
+            { id: 'kwark', name: 'Kwark-topping', qty: '40 g', protein: 4, group: 'Smaak & Binding', tier: 'mini', img: 'assets/images/ingredients/ing-kwark.webp' },
+            { id: 'avocado', name: 'Avocadosalsa', qty: '35 g', protein: 1, group: 'Toppings & Vet', tier: 'mini', img: 'assets/images/ingredients/ing-avocado.svg' },
+            { id: 'tonijn', name: 'Tonijn-accent', qty: '30 g', protein: 7, group: 'Toppings & Vet', tier: 'mini', img: 'assets/images/ingredients/ing-tonijn.svg' },
+            { id: 'eiwitpoeder', name: 'Eiwitverrijking', qty: '8 g', protein: 6, group: 'Toppings & Vet', tier: 'mini', img: 'assets/images/ingredients/ing-eiwitpoeder.svg' }
+          ]
+        }
+      ];
+
+      const PATTERNS = [
+        {
+          id: 'clusters',
+          label: 'A: Lagen-clusters',
+          title: 'Patroon A — Culinaire lagen (3–4 clusters)',
+          desc: 'Elke complexe maaltijd wordt gegroepeerd in maximaal 4 vaste hoeken (bijv. Eiwitbron, Basis & Groente, Smaak & Binding, Toppings). Tik op een cluster om de onderliggende ingrediënten te inspecteren.',
+          pros: '✅ Behoudt exact de rustige 4-hoeken geometrie voor 6 tot 15+ ingrediënten.',
+          cons: '⚠️ Extra tik nodig om individuele ingrediënten binnen een cluster te zien.'
+        },
+        {
+          id: 'dual-ring',
+          label: 'B: Eiwit-ring + Halo',
+          title: 'Patroon B — Eiwit-prioriteit (Binnenring + Halo)',
+          desc: 'De 4 belangrijkste eiwit- en hoofdingrediënten krijgen grote iconen in de binnenring. Overige ingrediënten zweven als compacte micro-chips in een buitenste halo.',
+          pros: '✅ Alle ingrediënten zijn in één oogopslag zichtbaar en aanklikbaar.',
+          cons: '⚠️ Boven 10–12 ingrediënten wordt de buitenste halo alsnog drukker.'
+        },
+        {
+          id: 'carousel',
+          label: 'C: Carrousel-orbit',
+          title: 'Patroon C — Draaibare Carrousel (4 per keer)',
+          desc: 'Er staan altijd maximaal 4 grote ingrediënten op het scherm. Met Vorige/Volgende draait de volgende set ingrediënten soepel om het bord heen.',
+          pros: '✅ Schone 1-op-1 schaling voor elk aantal ingrediënten zonder visuele drukte.',
+          cons: '⚠️ Je ziet niet alle ingrediënten tegelijk in één screenshot.'
+        }
+      ];
+
+      const QUAD_POS = [
+        { dx: -104, dy: -108, path: 'M 146 112 Q 134 78 104 68' },
+        { dx: 104, dy: -108, path: 'M 208 112 Q 220 78 250 68' },
+        { dx: -104, dy: 108, path: 'M 146 244 Q 134 278 104 288' },
+        { dx: 104, dy: 108, path: 'M 208 244 Q 220 278 250 288' }
+      ];
+
+      const DUAL_HERO_POS = [
+        { dx: -82, dy: -74, path: 'M 148 124 Q 134 106 112 104' },
+        { dx: 82, dy: -74, path: 'M 206 124 Q 220 106 242 104' },
+        { dx: -82, dy: 78, path: 'M 148 232 Q 134 250 112 252' },
+        { dx: 82, dy: 78, path: 'M 206 232 Q 220 250 242 252' }
+      ];
+
+      const MINI_RING_POS = [
+        { dx: 0, dy: -146, path: 'M 177 112 L 177 52' },
+        { dx: -148, dy: 0, path: 'M 112 178 L 48 178' },
+        { dx: 148, dy: 0, path: 'M 242 178 L 306 178' },
+        { dx: 0, dy: 146, path: 'M 177 244 L 177 304' },
+        { dx: -48, dy: -142, path: 'M 160 114 Q 148 76 136 46' },
+        { dx: 48, dy: -142, path: 'M 194 114 Q 206 76 218 46' },
+        { dx: -48, dy: 142, path: 'M 160 242 Q 148 280 136 310' },
+        { dx: 48, dy: 142, path: 'M 194 242 Q 206 280 218 310' }
+      ];
+
+      let currentMealId = 'stoof';
+      let currentPatternId = 'clusters';
+      let isExploded = true;
+      let activeSelection = null;
+      let carouselPage = 0;
+
+      const mealPillsEl = document.getElementById('meal-pills');
+      const patternPillsEl = document.getElementById('pattern-pills');
+      const patternNotesEl = document.getElementById('pattern-notes');
+      const stageWrapEl = document.getElementById('stage-wrap');
+      const stageSvgEl = document.getElementById('stage-svg');
+      const orbitEl = document.getElementById('orbit-container');
+      const centerImgEl = document.getElementById('center-plate-img');
+      const mealMetaEl = document.getElementById('meal-meta');
+      const mealTitleEl = document.getElementById('meal-title');
+      const toggleBtnEl = document.getElementById('toggle-explode-btn');
+      const carouselBarEl = document.getElementById('carousel-bar');
+      const carouselIndicatorEl = document.getElementById('carousel-indicator');
+      const inspectorEl = document.getElementById('inspector-card');
+
+      function getMeal() {
+        return MEALS.find((m) => m.id === currentMealId) || MEALS[0];
+      }
+
+      function getPattern() {
+        return PATTERNS.find((p) => p.id === currentPatternId) || PATTERNS[0];
+      }
+
+      function groupIngredients(ingredients) {
+        const map = new Map();
+        ingredients.forEach((ing) => {
+          if (!map.has(ing.group)) map.set(ing.group, []);
+          map.get(ing.group).push(ing);
+        });
+        return Array.from(map.entries()).map(([group, items]) => ({
+          id: group,
+          name: group,
+          items,
+          totalProtein: items.reduce((s, it) => s + it.protein, 0)
+        }));
+      }
+
+      function renderControls() {
+        mealPillsEl.innerHTML = MEALS.map((m) => `
+          <button type="button" class="exp-pill ${m.id === currentMealId ? 'is-active' : ''}" data-meal="${m.id}">
+            ${m.ingredients.length} ingr · ${m.title.split(' ')[0]}
+          </button>
+        `).join('');
+
+        patternPillsEl.innerHTML = PATTERNS.map((p) => `
+          <button type="button" class="exp-pill ${p.id === currentPatternId ? 'is-active' : ''}" data-pattern="${p.id}">
+            ${p.label}
+          </button>
+        `).join('');
+
+        const pat = getPattern();
+        patternNotesEl.innerHTML = `
+          <h3>${pat.title}</h3>
+          <p>${pat.desc}</p>
+          <div class="exp-pros-cons">
+            <div>${pat.pros}</div>
+            <div>${pat.cons}</div>
+          </div>
+        `;
+      }
+
+      function renderStage() {
+        const meal = getMeal();
+        mealMetaEl.textContent = `${meal.phase} · ${meal.ingredients.length} ingrediënten · ${meal.protein}g eiwit`;
+        mealTitleEl.textContent = meal.title;
+        centerImgEl.src = meal.image;
+        centerImgEl.alt = meal.title;
+
+        stageWrapEl.classList.toggle('is-exploded', isExploded);
+        toggleBtnEl.textContent = isExploded ? 'Samenvoegen' : 'Ontplof bord';
+        toggleBtnEl.classList.toggle('is-active', isExploded);
+
+        let nodesHtml = '';
+        let arcsHtml = '';
+        carouselBarEl.style.display = 'none';
+
+        if (currentPatternId === 'clusters') {
+          const clusters = groupIngredients(meal.ingredients).slice(0, 4);
+          if (!activeSelection || !clusters.some((c) => c.id === activeSelection)) {
+            activeSelection = clusters[0].id;
+          }
+
+          clusters.forEach((cluster, idx) => {
+            const pos = QUAD_POS[idx];
+            const isActive = activeSelection === cluster.id;
+            arcsHtml += `<path class="stage-arc ${isActive ? 'is-active' : ''}" d="${pos.path}" />`;
+            const imgs = cluster.items.slice(0, 3).map((it) => `<img class="cluster-collage__item" src="${it.img}" alt="" />`).join('');
+            nodesHtml += `
+              <button type="button" class="orbit-node ${isActive ? 'is-active' : ''}" style="--dx:${pos.dx}px;--dy:${pos.dy}px;" data-select="${cluster.id}">
+                <span class="cluster-collage">
+                  ${imgs}
+                  <span class="cluster-badge">${cluster.items.length}</span>
+                </span>
+                <span class="orbit-node__label">${cluster.name}</span>
+                <span class="orbit-node__sub">${cluster.totalProtein}g eiwit</span>
+              </button>
+            `;
+          });
+        } else if (currentPatternId === 'dual-ring') {
+          const heroes = meal.ingredients.filter((i) => i.tier === 'hero').slice(0, 4);
+          const minis = meal.ingredients.filter((i) => !heroes.includes(i)).slice(0, 8);
+          if (!activeSelection || !meal.ingredients.some((i) => i.id === activeSelection)) {
+            activeSelection = heroes[0].id;
+          }
+
+          heroes.forEach((ing, idx) => {
+            const pos = DUAL_HERO_POS[idx];
+            const isActive = activeSelection === ing.id;
+            arcsHtml += `<path class="stage-arc ${isActive ? 'is-active' : ''}" d="${pos.path}" />`;
+            nodesHtml += `
+              <button type="button" class="orbit-node ${isActive ? 'is-active' : ''}" style="--dx:${pos.dx}px;--dy:${pos.dy}px;" data-select="${ing.id}">
+                <span class="orbit-node__visual"><img src="${ing.img}" alt="${ing.name}" /></span>
+                <span class="orbit-node__label">${ing.name}</span>
+              </button>
+            `;
+          });
+
+          minis.forEach((ing, idx) => {
+            const pos = MINI_RING_POS[idx];
+            const isActive = activeSelection === ing.id;
+            arcsHtml += `<path class="stage-arc stage-arc--subtle ${isActive ? 'is-active' : ''}" d="${pos.path}" />`;
+            nodesHtml += `
+              <button type="button" class="orbit-node orbit-node--mini ${isActive ? 'is-active' : ''}" style="--dx:${pos.dx}px;--dy:${pos.dy}px;" data-select="${ing.id}">
+                <span class="orbit-node__visual"><img src="${ing.img}" alt="${ing.name}" /></span>
+                <span class="orbit-node__label">${ing.name}</span>
+              </button>
+            `;
+          });
+        } else {
+          const totalPages = Math.ceil(meal.ingredients.length / 4);
+          if (carouselPage >= totalPages) carouselPage = 0;
+          const slice = meal.ingredients.slice(carouselPage * 4, carouselPage * 4 + 4);
+          if (!activeSelection || !slice.some((i) => i.id === activeSelection)) {
+            activeSelection = slice[0].id;
+          }
+
+          carouselBarEl.style.display = 'flex';
+          carouselIndicatorEl.textContent = `Laag ${carouselPage + 1} van ${totalPages} (${meal.ingredients.length} totaal)`;
+
+          slice.forEach((ing, idx) => {
+            const pos = QUAD_POS[idx];
+            const isActive = activeSelection === ing.id;
+            arcsHtml += `<path class="stage-arc ${isActive ? 'is-active' : ''}" d="${pos.path}" />`;
+            nodesHtml += `
+              <button type="button" class="orbit-node ${isActive ? 'is-active' : ''}" style="--dx:${pos.dx}px;--dy:${pos.dy}px;" data-select="${ing.id}">
+                <span class="orbit-node__visual"><img src="${ing.img}" alt="${ing.name}" /></span>
+                <span class="orbit-node__label">${ing.name}</span>
+              </button>
+            `;
+          });
+        }
+
+        stageSvgEl.innerHTML = arcsHtml;
+        orbitEl.innerHTML = nodesHtml;
+        renderInspector(meal);
+      }
+
+      function renderInspector(meal) {
+        if (currentPatternId === 'clusters') {
+          const clusters = groupIngredients(meal.ingredients);
+          const cluster = clusters.find((c) => c.id === activeSelection) || clusters[0];
+          inspectorEl.innerHTML = `
+            <div class="inspector-card__head">
+              <h3 class="inspector-card__title">${cluster.name} (${cluster.items.length})</h3>
+              <span class="inspector-card__meta">${cluster.totalProtein}g eiwit in deze laag</span>
+            </div>
+            <div class="inspector-list">
+              ${cluster.items.map((it) => `
+                <div class="inspector-row">
+                  <img src="${it.img}" alt="" />
+                  <span class="inspector-row__name">${it.name}</span>
+                  <span class="inspector-row__qty">${it.qty}</span>
+                  <span class="inspector-row__protein">${it.protein}g eiwit</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          const ing = meal.ingredients.find((i) => i.id === activeSelection) || meal.ingredients[0];
+          inspectorEl.innerHTML = `
+            <div class="inspector-card__head">
+              <h3 class="inspector-card__title">${ing.name}</h3>
+              <span class="inspector-card__meta">${ing.group}</span>
+            </div>
+            <div class="inspector-list">
+              <div class="inspector-row">
+                <img src="${ing.img}" alt="" />
+                <span class="inspector-row__name">Portie: ${ing.qty}</span>
+                <span class="inspector-row__protein">${ing.protein}g eiwit</span>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function renderAll() {
+        renderControls();
+        renderStage();
+      }
+
+      document.addEventListener('click', (e) => {
+        const mealBtn = e.target.closest('[data-meal]');
+        if (mealBtn) {
+          currentMealId = mealBtn.getAttribute('data-meal');
+          carouselPage = 0;
+          activeSelection = null;
+          isExploded = true;
+          renderAll();
+          return;
+        }
+
+        const patBtn = e.target.closest('[data-pattern]');
+        if (patBtn) {
+          currentPatternId = patBtn.getAttribute('data-pattern');
+          carouselPage = 0;
+          activeSelection = null;
+          isExploded = true;
+          renderAll();
+          return;
+        }
+
+        const selectBtn = e.target.closest('[data-select]');
+        if (selectBtn) {
+          activeSelection = selectBtn.getAttribute('data-select');
+          renderStage();
+          return;
+        }
+      });
+
+      toggleBtnEl.addEventListener('click', () => {
+        isExploded = !isExploded;
+        renderStage();
+      });
+
+      document.getElementById('center-plate').addEventListener('click', () => {
+        isExploded = !isExploded;
+        renderStage();
+      });
+
+      document.getElementById('carousel-prev').addEventListener('click', () => {
+        const total = Math.ceil(getMeal().ingredients.length / 4);
+        carouselPage = (carouselPage - 1 + total) % total;
+        activeSelection = null;
+        renderStage();
+      });
+
+      document.getElementById('carousel-next').addEventListener('click', () => {
+        const total = Math.ceil(getMeal().ingredients.length / 4);
+        carouselPage = (carouselPage + 1) % total;
+        activeSelection = null;
+        renderStage();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

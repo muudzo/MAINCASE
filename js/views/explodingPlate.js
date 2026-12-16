@@ -98,6 +98,25 @@
     }
   };
 
+  /* Dual-Ring Eiwit-Priority + Outer Halo (scales cleanly for 5–12 ingredients) */
+  const DUAL_HERO_NODES = [
+    { dx: -82, dy: -74, launchRot: -20, path: 'M 148 124 Q 134 106 112 104' },
+    { dx: 82, dy: -74, launchRot: 20, path: 'M 206 124 Q 220 106 242 104' },
+    { dx: -82, dy: 78, launchRot: 18, path: 'M 148 232 Q 134 250 112 252' },
+    { dx: 82, dy: 78, launchRot: -18, path: 'M 206 232 Q 220 250 242 252' }
+  ];
+
+  const HALO_NODES = [
+    { dx: 0, dy: -146, launchRot: -10, isHalo: true, path: 'M 177 112 L 177 52' },
+    { dx: -148, dy: 0, launchRot: -16, isHalo: true, path: 'M 112 178 L 48 178' },
+    { dx: 148, dy: 0, launchRot: 16, isHalo: true, path: 'M 242 178 L 306 178' },
+    { dx: 0, dy: 146, launchRot: 10, isHalo: true, path: 'M 177 244 L 177 304' },
+    { dx: -48, dy: -142, launchRot: -22, isHalo: true, path: 'M 160 114 Q 148 76 136 46' },
+    { dx: 48, dy: -142, launchRot: 22, isHalo: true, path: 'M 194 114 Q 206 76 218 46' },
+    { dx: -48, dy: 142, launchRot: 22, isHalo: true, path: 'M 160 242 Q 148 280 136 310' },
+    { dx: 48, dy: 142, launchRot: -22, isHalo: true, path: 'M 194 242 Q 206 280 218 310' }
+  ];
+
   const SPARK_COLORS = ['#00476c', '#016599', '#dbe9f1', '#dfb680', '#d4a46a'];
 
   let activeAnimations = [];
@@ -139,8 +158,30 @@
   }
 
   function getLayoutForCount(count) {
-    const clamped = Math.max(1, Math.min(4, count));
-    return LAYOUTS[clamped];
+    if (count <= 4) {
+      const clamped = Math.max(1, count);
+      return LAYOUTS[clamped];
+    }
+    const haloCount = Math.min(8, count - 4);
+    return {
+      stageH: 356,
+      dishX: 0,
+      dishY: 0,
+      nodes: DUAL_HERO_NODES.concat(HALO_NODES.slice(0, haloCount))
+    };
+  }
+
+  function orderIngredientsForPlate(ingredients) {
+    if (ingredients.length <= 4) return ingredients;
+    const products = global.AppData.PRODUCTS || {};
+    return ingredients
+      .slice()
+      .sort((a, b) => {
+        const pa = (products[a.productId] && products[a.productId].proteinPerServing) || 0;
+        const pb = (products[b.productId] && products[b.productId].proteinPerServing) || 0;
+        return pb - pa;
+      })
+      .slice(0, 12);
   }
 
   function getStageScale(stage) {
@@ -230,7 +271,7 @@
     const isExploded = Boolean(state.plateExploded);
     const activeIngId = isExploded ? state.selectedIngredientId : null;
 
-    const visibleIngredients = recipe.ingredients.slice(0, 4);
+    const visibleIngredients = orderIngredientsForPlate(recipe.ingredients);
     const count = visibleIngredients.length;
     const layout = getLayoutForCount(count);
 
@@ -238,9 +279,10 @@
       .map((ing, idx) => {
         const geom = layout.nodes[idx];
         const isActive = activeIngId === ing.productId;
+        const haloClass = geom.isHalo ? 'organic-arc--halo' : '';
         return `
           <path
-            class="organic-arc ${isActive ? 'is-active' : ''}"
+            class="organic-arc ${haloClass} ${isActive ? 'is-active' : ''}"
             data-product-id="${ing.productId}"
             data-index="${idx}"
             style="--i: ${idx};"
@@ -259,11 +301,12 @@
         const label = getIngredientLabel(ing, product);
         const imgSrc = getCulinaryImage(product);
         const isActive = activeIngId === ing.productId;
+        const haloClass = geom.isHalo ? 'organic-item--halo' : '';
 
         return `
           <button
             type="button"
-            class="organic-item ${isActive ? 'is-active' : ''}"
+            class="organic-item ${haloClass} ${isActive ? 'is-active' : ''}"
             style="--i: ${idx}; --count: ${count}; --dx: ${geom.dx}px; --dy: ${geom.dy}px;"
             data-action="inspect-ingredient"
             data-product-id="${ing.productId}"
@@ -529,7 +572,7 @@
     if (!stage || !medallion) return;
 
     cancelActiveAnimations();
-    const visibleCount = Math.min(4, recipe.ingredients.length);
+    const visibleCount = Math.min(12, recipe.ingredients.length);
     const layout = getLayoutForCount(visibleCount);
     const s = getStageScale(stage);
 
@@ -738,7 +781,7 @@
     if (!stage || !medallion) return;
 
     cancelActiveAnimations();
-    const visibleCount = Math.min(4, recipe.ingredients.length);
+    const visibleCount = Math.min(12, recipe.ingredients.length);
     const layout = getLayoutForCount(visibleCount);
     const s = getStageScale(stage);
 
