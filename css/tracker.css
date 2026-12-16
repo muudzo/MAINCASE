@@ -14,7 +14,7 @@
   align-items: flex-end;
   justify-content: center;
   padding: 12px;
-  font-family: var(--font-body, 'Roboto', -apple-system, sans-serif);
+  font-family: var(--font-sans, 'Roboto', -apple-system, sans-serif);
 }
 
 @media (min-width: 540px) {

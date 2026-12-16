@@ -1,0 +1,543 @@
+/* Feature-Specific Geometry ONLY — Swipe Deck, Inline List Rows & Custom Household Items
+   (All colors, radii, typography, and flat surfaces come strictly from tokens.css & base.css) */
+
+/* ==========================================================================
+   1. MAALTIJDEN — SWIPE HOME LAYOUT
+   ========================================================================== */
+.screen--swipe-home {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+
+.meals-topbar {
+  margin-bottom: 4px;
+}
+
+.protein-rail {
+  margin: 10px 0 12px;
+}
+
+.ifso-tag {
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   2. HERO SWIPE DECK STAGE (Expansive food photography, zero corner badge soup)
+   ========================================================================== */
+.swipe-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 368px;
+  max-height: 430px;
+  margin-bottom: 12px;
+  touch-action: pan-y;
+}
+
+.swipe-card {
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.swipe-card--top {
+  z-index: 3;
+  cursor: grab;
+  box-shadow: var(--shadow-float);
+}
+
+.swipe-card--top:active {
+  cursor: grabbing;
+}
+
+/* Back deck cards stay clean & opaque — prevents text ghosting during swipes */
+.swipe-card--second {
+  z-index: 2;
+  transform: translate3d(0, 8px, 0) scale(0.96);
+  pointer-events: none;
+  background: var(--color-surface-subtle);
+}
+
+.swipe-card--third {
+  z-index: 1;
+  transform: translate3d(0, 14px, 0) scale(0.92);
+  pointer-events: none;
+  background: var(--color-surface-subtle);
+}
+
+.swipe-card--second > *,
+.swipe-card--third > * {
+  visibility: hidden;
+}
+
+/* Drag Feedback Stamps (Invisible at rest) */
+.swipe-stamp {
+  position: absolute;
+  top: 16px;
+  z-index: 10;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-meta);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--color-surface);
+}
+
+.swipe-stamp--like {
+  left: 14px;
+  color: var(--color-success);
+  border: 2px solid var(--color-success);
+  transform: rotate(-10deg);
+}
+
+.swipe-stamp--pass {
+  right: 14px;
+  color: var(--color-danger);
+  border: 2px solid var(--color-danger);
+  transform: rotate(10deg);
+}
+
+/* Hero Photo Media (~55% of card height, unobstructed) */
+.swipe-card__media {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 175px;
+  background: var(--color-surface-media);
+  overflow: hidden;
+}
+
+.swipe-card__media--light {
+  background: var(--color-surface-subtle);
+}
+
+.swipe-card__media--warm {
+  background: var(--color-surface-media-warm);
+}
+
+.swipe-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.swipe-card__img--rotate {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 180%;
+  transform: translate(-50%, -50%) rotate(90deg);
+  object-fit: cover;
+}
+
+.swipe-card__saved-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--color-success);
+  color: var(--color-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Calm Card Body */
+.swipe-card__body {
+  flex: 0 0 auto;
+  padding: 12px 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--color-surface);
+}
+
+.swipe-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.swipe-card__title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
+.swipe-card__meta {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-meta);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.swipe-card__macros {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.swipe-card__macro-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.swipe-card__protein-val {
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.swipe-card__goal-pct {
+  font-size: var(--text-micro);
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+.swipe-card__inspect {
+  margin: 2px -14px 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-meta);
+  font-weight: 500;
+  color: var(--color-accent);
+  transition: background-color 140ms ease;
+}
+
+.swipe-card__inspect:hover {
+  background: var(--color-surface-subtle);
+}
+
+/* Tactile Swipe Action Dock */
+.swipe-controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 2px 0;
+}
+
+.swipe-btn {
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.swipe-btn:active:not(:disabled) {
+  transform: scale(0.93);
+}
+
+.swipe-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.swipe-btn--pass {
+  width: 52px;
+  height: 52px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-danger);
+}
+
+.swipe-btn--pass:hover {
+  background: var(--color-danger-tint);
+  border-color: var(--color-danger);
+}
+
+.swipe-btn--undo {
+  width: 40px;
+  height: 40px;
+  background: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+}
+
+.swipe-btn--undo:hover:not(:disabled) {
+  background: var(--color-surface-active);
+}
+
+.swipe-btn--like {
+  width: 52px;
+  height: 52px;
+  background: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-white);
+}
+
+.swipe-btn--like:hover {
+  background: var(--color-primary-hover);
+}
+
+/* Empty Deck State */
+.swipe-empty {
+  background: var(--color-surface-subtle);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 28px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.swipe-empty__icon {
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+
+.swipe-empty__title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.swipe-empty__text {
+  margin: 0 0 8px;
+  font-size: var(--text-meta);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.swipe-empty__actions {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   3. INLINE MAALTIJDEN LIST VIEW
+   ========================================================================== */
+.recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recipe-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.recipe-row:hover {
+  border-color: var(--color-border-strong);
+}
+
+.recipe-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.recipe-row__thumb {
+  position: relative;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-media);
+}
+
+.recipe-row__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recipe-row__info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recipe-row__title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.25;
+}
+
+.recipe-row__meta {
+  margin: 0;
+  font-size: var(--text-micro);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.recipe-row__meta strong {
+  color: var(--color-primary);
+}
+
+.recipe-row__bar {
+  height: 3px;
+  max-width: 140px;
+  margin-top: 2px;
+}
+
+.row-toggle-btn {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
+  color: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.row-toggle-btn:hover {
+  background: var(--color-surface-active);
+  border-color: var(--color-border-strong);
+}
+
+.row-toggle-btn.is-added {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-white);
+}
+
+.list-restore-bar {
+  margin-top: 12px;
+  text-align: center;
+}
+
+/* ==========================================================================
+   4. EXTRA HOUSEHOLD ITEMS (Seamless inside Boodschappen)
+   ========================================================================== */
+.custom-item-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.custom-item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.custom-item-row:last-child {
+  border-bottom: none;
+}
+
+.custom-item-row.is-checked .custom-item-row__name {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.custom-item-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.custom-item-row__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.custom-item-row__name {
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--color-primary);
+  line-height: 1.25;
+}
+
+.custom-item-row__meta {
+  font-size: var(--text-micro);
+  color: var(--color-text-muted);
+}
+
+.custom-item-row__del {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-item-row__del:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-primary);
+}
+
+.custom-item-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.custom-item-form__name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.custom-item-form__btn {
+  width: auto;
+  flex: 0 0 auto;
+}

@@ -1,23 +1,24 @@
-/* Koken — Meal Picker ("Wat gaan we koken?") & Guided Step-by-Step Flow */
+/* Koken — Clean Meal Picker ("Wat gaan we koken?") & Guided Step-by-Step Flow */
 
 (function (global) {
   'use strict';
+
+  const ICONS = {
+    chevronRight: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    chevronLeft: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    list: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>`
+  };
 
   function getCookableRecipeIds(state) {
     if (state.shoppingMealIds && state.shoppingMealIds.length > 0) {
       return state.shoppingMealIds;
     }
     const phaseRecipes = global.AppData.getRecipesForPhase(state.phaseId);
-    const preferredMoments = ['ontbijt', 'lunch', 'avondeten'];
-    const ids = preferredMoments
-      .map((m) => {
-        const match =
-          phaseRecipes.find((r) => r.moment === m && r.recommended) ||
-          phaseRecipes.find((r) => r.moment === m);
-        return match ? match.id : null;
-      })
-      .filter(Boolean);
-    return ids.length ? ids : phaseRecipes.slice(0, 3).map((r) => r.id);
+    return phaseRecipes
+      .slice()
+      .sort((a, b) => ((b.nutrition && b.nutrition.protein) || 0) - ((a.nutrition && a.nutrition.protein) || 0))
+      .slice(0, 3)
+      .map((r) => r.id);
   }
 
   function getStructuredSteps(recipe) {
@@ -38,22 +39,15 @@
     }
     return {
       title: 'Klaar om te eten!',
-      text: `Je ${recipe.title.toLowerCase()} is klaar. Eet rustig en geniet ervan!`,
+      text: `Je ${recipe.title.toLowerCase()} is klaar. Eet rustig en geniet ervan.`,
       image: recipe.image,
       rotateImage: Boolean(recipe.rotateImage)
     };
   }
 
-  function renderChevronSvg(direction) {
-    const d = direction === 'left' ? 'M14 6L8 12L14 18' : 'M10 6L16 12L10 18';
-    return `
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="${d}" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    `;
-  }
-
   function renderMealList(state) {
+    const hasSelected = state.shoppingMealIds && state.shoppingMealIds.length > 0;
+    const phase = global.AppData.getPhaseById(state.phaseId);
     const recipeIds = getCookableRecipeIds(state);
     const cookedIds = state.cookedRecipeIds || [];
 
@@ -61,40 +55,34 @@
       .map((id) => {
         const recipe = global.AppData.getRecipeById(id);
         if (!recipe) return '';
-        const moment = global.AppData.getMomentById(recipe.moment);
+        const n = recipe.nutrition || { kcal: 0, protein: 0 };
         const isCooked = cookedIds.includes(recipe.id);
 
         return `
-          <article class="cook-meal-card">
-            <button
-              type="button"
-              class="cook-meal-card__thumb"
-              data-action="start-cooking-recipe"
-              data-recipe-id="${recipe.id}"
-              aria-label="Start met koken: ${recipe.title}"
-            >
+          <button
+            type="button"
+            class="cook-meal-card"
+            data-action="start-cooking-recipe"
+            data-recipe-id="${recipe.id}"
+          >
+            <span class="cook-meal-card__thumb">
               <img
                 class="cook-meal-card__img ${recipe.rotateImage ? 'img-rotate-90--thumb' : ''}"
                 src="${recipe.image}"
                 alt="${recipe.title}"
               />
-            </button>
-            <div class="cook-meal-card__body">
-              <div class="cook-meal-card__top">
-                <h2 class="cook-meal-card__title">${recipe.title}</h2>
+            </span>
+            <span class="cook-meal-card__body">
+              <span class="cook-meal-card__top">
+                <span class="cook-meal-card__title">${recipe.title}</span>
                 ${isCooked ? '<span class="cook-meal-card__done">✓ Klaar</span>' : ''}
-              </div>
-              <p class="cook-meal-card__moment">${moment.label}</p>
-              <button
-                type="button"
-                class="cook-meal-card__cta"
-                data-action="start-cooking-recipe"
-                data-recipe-id="${recipe.id}"
-              >
-                Start met koken
-              </button>
-            </div>
-          </article>
+              </span>
+              <span class="cook-meal-card__meta">
+                ${recipe.prepTime} · <strong>${n.protein}g eiwit</strong> · ${n.kcal} kcal
+              </span>
+            </span>
+            <span class="cook-meal-card__chev" aria-hidden="true">${ICONS.chevronRight}</span>
+          </button>
         `;
       })
       .join('');
@@ -102,8 +90,17 @@
     return `
       <section class="screen screen--cooking-list" aria-label="Wat gaan we koken?">
         <header class="cook-list-header">
-          <h1 class="cook-list-header__title">Wat gaan we koken?</h1>
-          <p class="cook-list-header__subtitle">Jouw geselecteerde maaltijden</p>
+          <div class="screen-topbar" style="margin-bottom: 4px;">
+            <h1 class="screen-title">Wat gaan we koken?</h1>
+            ${
+              !hasSelected
+                ? `<button type="button" class="pill-btn" data-action="cook-choose-meals">Kies recepten</button>`
+                : ''
+            }
+          </div>
+          <p class="cook-list-header__subtitle">
+            ${hasSelected ? 'Jouw geselecteerde maaltijden' : `Aanbevolen voor ${phase.shortLabel}`}
+          </p>
         </header>
 
         <div class="cook-meal-list">
@@ -125,64 +122,94 @@
     const totalSteps = steps.length;
     const stepIndex = Math.max(0, Math.min(totalSteps, Number(state.cookingStepIndex) || 0));
     const isDoneScreen = stepIndex >= totalSteps;
+    const isLastStep = stepIndex === totalSteps - 1;
 
     const current = isDoneScreen ? getDoneCard(recipe) : steps[stepIndex];
-    const progressPct = Math.round(((stepIndex + 1) / (totalSteps + 1)) * 100);
-    const counterLabel = isDoneScreen ? 'Klaar!' : `stap ${stepIndex + 1} van ${totalSteps}`;
+    const progressPct = isDoneScreen ? 100 : Math.round(((stepIndex + 1) / totalSteps) * 100);
+    const counterLabel = isDoneScreen ? 'Klaar!' : `Stap ${stepIndex + 1} van ${totalSteps}`;
 
-    const navHtml = isDoneScreen
-      ? `
-        <div class="cook-step-nav cook-step-nav--done">
+    let navHtml = '';
+    if (isDoneScreen) {
+      navHtml = `
+        <div class="cook-step-nav cook-step-nav--split">
           <button
             type="button"
-            class="cook-done-btn"
+            class="btn btn--outline"
+            data-action="cook-prev-step"
+          >
+            ${ICONS.chevronLeft} Vorige
+          </button>
+          <button
+            type="button"
+            class="btn btn--added"
             data-action="cook-finish"
             data-recipe-id="${recipe.id}"
           >
             Klaar!
           </button>
         </div>
-      `
-      : `
+      `;
+    } else if (stepIndex === 0) {
+      navHtml = `
         <div class="cook-step-nav">
           <button
             type="button"
-            class="cook-circle-btn cook-circle-btn--prev ${stepIndex === 0 ? 'is-first' : ''}"
-            data-action="cook-prev-step"
-            aria-label="${stepIndex === 0 ? 'Terug naar maaltijden' : 'Vorige stap'}"
-          >
-            ${renderChevronSvg('left')}
-          </button>
-          <button
-            type="button"
-            class="cook-circle-btn cook-circle-btn--next"
+            class="btn btn--primary"
             data-action="cook-next-step"
             data-total-steps="${totalSteps}"
-            aria-label="${stepIndex === totalSteps - 1 ? 'Afronden' : 'Volgende stap'}"
           >
-            ${renderChevronSvg('right')}
+            ${isLastStep ? 'Afronden ✓' : 'Volgende stap'} ${isLastStep ? '' : ICONS.chevronRight}
           </button>
         </div>
       `;
+    } else {
+      navHtml = `
+        <div class="cook-step-nav cook-step-nav--split">
+          <button
+            type="button"
+            class="btn btn--outline"
+            data-action="cook-prev-step"
+          >
+            ${ICONS.chevronLeft} Vorige
+          </button>
+          <button
+            type="button"
+            class="btn btn--primary"
+            data-action="cook-next-step"
+            data-total-steps="${totalSteps}"
+          >
+            ${isLastStep ? 'Afronden ✓' : 'Volgende'} ${isLastStep ? '' : ICONS.chevronRight}
+          </button>
+        </div>
+      `;
+    }
 
     return `
       <section class="screen screen--cooking-steps" aria-label="${recipe.title} — ${counterLabel}">
-        <div class="cook-steps-topbar">
+        <div class="screen-topbar cook-steps-topbar">
           <button
             type="button"
             class="back-btn"
             data-action="cook-back-to-list"
-            aria-label="Terug naar Wat gaan we koken?"
+            aria-label="Terug"
           >
-            <img src="assets/icons/back-arrow.svg" width="31" height="24" alt="" />
+            <img src="assets/icons/back-arrow.svg" width="26" height="20" alt="" />
+          </button>
+          <button
+            type="button"
+            class="pill-btn"
+            data-action="open-cook-ingredients"
+          >
+            ${ICONS.list}
+            <span>Ingrediënten</span>
           </button>
         </div>
 
         <h1 class="cook-step-view__title">${recipe.title}</h1>
 
         <div class="cook-progress" role="progressbar" aria-valuenow="${progressPct}" aria-valuemin="0" aria-valuemax="100">
-          <div class="cook-progress__track">
-            <div class="cook-progress__fill" style="width: ${progressPct}%;"></div>
+          <div class="meter-track">
+            <div class="meter-fill ${isDoneScreen ? 'meter-fill--success' : ''}" style="width: ${progressPct}%;"></div>
           </div>
           <span class="cook-progress__label">${counterLabel}</span>
         </div>
@@ -220,24 +247,37 @@
       if (!target) return;
       const action = target.dataset.action;
 
-      if (action === 'start-cooking-recipe') {
+      if (action === 'cook-choose-meals') {
+        global.AppState.navigate('recipes');
+      } else if (action === 'start-cooking-recipe') {
         const recipeId = target.dataset.recipeId;
         global.AppState.setState({
           activeCookingRecipeId: recipeId,
           cookingMode: 'steps',
-          cookingStepIndex: 0
+          cookingStepIndex: 0,
+          cookingReturnScreen: null
         });
+      } else if (action === 'open-cook-ingredients') {
+        global.AppState.openSheet('cook-ingredients');
       } else if (action === 'cook-back-to-list') {
-        global.AppState.setState({
-          cookingMode: 'list',
-          cookingStepIndex: 0
-        });
+        const st = global.AppState.getState();
+        if (st.cookingReturnScreen === 'exploding-plate') {
+          global.AppState.navigate('exploding-plate', {
+            cookingMode: 'list',
+            cookingStepIndex: 0,
+            cookingReturnScreen: null
+          });
+        } else {
+          global.AppState.setState({
+            cookingMode: 'list',
+            cookingStepIndex: 0,
+            cookingReturnScreen: null
+          });
+        }
       } else if (action === 'cook-prev-step') {
         const st = global.AppState.getState();
         const cur = Number(st.cookingStepIndex) || 0;
-        if (cur <= 0) {
-          global.AppState.setState({ cookingMode: 'list', cookingStepIndex: 0 });
-        } else {
+        if (cur > 0) {
           global.AppState.setState({ cookingStepIndex: cur - 1 });
         }
       } else if (action === 'cook-next-step') {
@@ -253,7 +293,8 @@
         }
         global.AppState.setState({
           cookingMode: 'list',
-          cookingStepIndex: 0
+          cookingStepIndex: 0,
+          cookingReturnScreen: null
         });
         if (global.AppUI && global.AppUI.showToast) {
           global.AppUI.showToast(`Eet smakelijk! ${recipe.title} is klaar.`);

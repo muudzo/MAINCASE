@@ -14,17 +14,18 @@
   <title>Exploding Plate — Voedingsfase &amp; Boodschappen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600&family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/tokens.css?v=16" />
-  <link rel="stylesheet" href="css/base.css?v=16" />
-  <link rel="stylesheet" href="css/screens.css?v=16" />
-  <link rel="stylesheet" href="css/exploded-view.css?v=16" />
-  <link rel="stylesheet" href="css/tracker.css?v=16" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tokens.css?v=20" />
+  <link rel="stylesheet" href="css/base.css?v=20" />
+  <link rel="stylesheet" href="css/screens.css?v=20" />
+  <link rel="stylesheet" href="css/exploded-view.css?v=20" />
+  <link rel="stylesheet" href="css/experiment.css?v=20" />
+  <link rel="stylesheet" href="css/tracker.css?v=20" />
 </head>
 <body>
   <div class="device-stage">
     <div class="app-shell" id="app-shell">
-      <!-- iOS-style top status bar matching Figma frame -->
+      <!-- Desktop phone-frame status bar (hidden on real mobile viewports) -->
       <header class="status-bar" aria-hidden="true">
         <span class="status-bar__time" id="status-time">15:41</span>
         <div class="status-bar__indicators">
@@ -69,20 +70,25 @@
         </button>
       </nav>
 
+      <!-- Reusable In-Shell Bottom Sheet Layer (Phase, Dagvoeding, Huishouden, Ingrediënten) -->
+      <div class="app-sheet-layer" id="app-sheet-layer" aria-hidden="true"></div>
+
       <!-- Toast Feedback Banner -->
       <div class="toast" id="app-toast" role="status" aria-live="polite"></div>
     </div>
   </div>
 
   <!-- Vanilla JS modules loaded in dependency order (works over HTTP and file://) -->
-  <script src="js/data.js?v=16"></script>
-  <script src="js/state.js?v=16"></script>
-  <script src="js/views/welcome.js?v=16"></script>
-  <script src="js/views/recipes.js?v=16"></script>
-  <script src="js/views/explodingPlate.js?v=16"></script>
-  <script src="js/views/shopping.js?v=16"></script>
-  <script src="js/views/cooking.js?v=16"></script>
-  <script src="js/app.js?v=16"></script>
-  <script src="js/tracker.js?v=16"></script>
+  <script src="js/data.js?v=20"></script>
+  <script src="js/state.js?v=20"></script>
+  <script src="js/householdSync.js?v=20"></script>
+  <script src="js/views/sheets.js?v=20"></script>
+  <script src="js/views/welcome.js?v=20"></script>
+  <script src="js/views/recipes.js?v=20"></script>
+  <script src="js/views/explodingPlate.js?v=20"></script>
+  <script src="js/views/shopping.js?v=20"></script>
+  <script src="js/views/cooking.js?v=20"></script>
+  <script src="js/app.js?v=20"></script>
+  <script src="js/tracker.js?v=20"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Main App Router, Bottom Navigation & UI Feedback Controller */
+/* Main App Router, Bottom Navigation, Bottom Sheets & UI Feedback Controller */
 
 (function (global) {
   'use strict';
@@ -6,6 +6,7 @@
   const mainEl = document.getElementById('app-main');
   const bottomNavEl = document.getElementById('bottom-nav');
   const shoppingBadgeEl = document.getElementById('nav-shopping-badge');
+  const sheetLayerEl = document.getElementById('app-sheet-layer');
   const toastEl = document.getElementById('app-toast');
   const statusTimeEl = document.getElementById('status-time');
 
@@ -16,8 +17,9 @@
   let lastIngredientId = null;
   let lastStore = null;
   let lastShoppingCount = null;
+  let lastSheet = null;
 
-  const HIDE_NAV_SCREENS = new Set(['welcome', 'phase-select', 'other-recipes']);
+  const HIDE_NAV_SCREENS = new Set(['welcome', 'phase-select']);
   const preloadedImages = new Map();
 
   function preloadImageUrl(src) {
@@ -57,10 +59,8 @@
       if (ph.image) secondaryUrls.add(ph.image);
     });
 
-    /* Warm all meal photos, bowls, mat & culinary cutouts right away */
     priorityUrls.forEach(preloadImageUrl);
 
-    /* Warm supermarket product & phase images during idle time */
     const warmSecondary = () => secondaryUrls.forEach(preloadImageUrl);
     if (typeof global.requestIdleCallback === 'function') {
       global.requestIdleCallback(warmSecondary, { timeout: 1200 });
@@ -76,7 +76,7 @@
     if (toastTimeout) clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => {
       toastEl.classList.remove('is-visible');
-    }, 2400);
+    }, 2200);
   }
 
   function updateStatusClock() {
@@ -109,10 +109,12 @@
       btn.setAttribute('aria-current', isActive ? 'page' : 'false');
     });
 
-    const count = state.shoppingMealIds ? state.shoppingMealIds.length : 0;
+    const mealCount = state.shoppingMealIds ? state.shoppingMealIds.length : 0;
+    const customCount = state.customHouseholdItems ? state.customHouseholdItems.length : 0;
+    const badgeCount = mealCount + customCount;
     if (shoppingBadgeEl) {
-      shoppingBadgeEl.textContent = String(count);
-      shoppingBadgeEl.classList.toggle('is-hidden', count === 0);
+      shoppingBadgeEl.textContent = String(badgeCount);
+      shoppingBadgeEl.classList.toggle('is-hidden', badgeCount === 0);
     }
   }
 
@@ -123,9 +125,8 @@
       case 'phase-select':
         return global.AppViews.welcome.renderPhaseSelect(state);
       case 'recipes':
-        return global.AppViews.recipes.renderRecipes(state);
       case 'other-recipes':
-        return global.AppViews.recipes.renderOtherRecipes(state);
+        return global.AppViews.recipes.renderRecipes(state);
       case 'exploding-plate':
         return global.AppViews.explodingPlate.render(state);
       case 'shopping':
@@ -147,6 +148,10 @@
 
     updateBottomNav(state);
 
+    if (global.AppViews.sheets) {
+      global.AppViews.sheets.render(sheetLayerEl, state);
+    }
+
     /* Preserve DOM inside Exploded View so spring burst, spotlight, reassemble, and store morph animate at 60fps */
     if (isSamePlateScreen && global.AppViews.explodingPlate.syncDOM) {
       global.AppViews.explodingPlate.syncDOM(mainEl, state, {
@@ -159,6 +164,7 @@
       lastIngredientId = state.selectedIngredientId;
       lastStore = state.selectedStore;
       lastShoppingCount = state.shoppingMealIds.length;
+      lastSheet = state.activeSheet;
       return;
     }
 
@@ -167,18 +173,32 @@
         global.AppViews.explodingPlate.cleanup();
       }
     }
+    if (lastScreen === 'recipes' && state.screen !== 'recipes') {
+      if (global.AppViews.recipes.cleanup) {
+        global.AppViews.recipes.cleanup();
+      }
+    }
 
     const screenChanged = lastScreen !== state.screen;
+    const prevScrollTop = mainEl.scrollTop;
     mainEl.innerHTML = renderScreenHtml(state);
     if (screenChanged) {
       mainEl.scrollTop = 0;
+      if (typeof global.scrollTo === 'function') {
+        global.scrollTo(0, 0);
+      }
     } else {
       const activeSection = mainEl.querySelector('.screen');
       if (activeSection) activeSection.style.animation = 'none';
+      if (lastSheet !== state.activeSheet) {
+        mainEl.scrollTop = prevScrollTop;
+      }
     }
 
     if (state.screen === 'exploding-plate' && global.AppViews.explodingPlate.mount) {
       global.AppViews.explodingPlate.mount(mainEl, state);
+    } else if (state.screen === 'recipes' && global.AppViews.recipes.mount) {
+      global.AppViews.recipes.mount(mainEl, state);
     }
 
     lastScreen = state.screen;
@@ -187,6 +207,7 @@
     lastIngredientId = state.selectedIngredientId;
     lastStore = state.selectedStore;
     lastShoppingCount = state.shoppingMealIds.length;
+    lastSheet = state.activeSheet;
   }
 
   function bindGlobalNav() {
@@ -200,7 +221,7 @@
       } else if (targetTab === 'shopping') {
         global.AppState.navigate('shopping');
       } else if (targetTab === 'cooking') {
-        global.AppState.navigate('cooking', { cookingMode: 'list' });
+        global.AppState.navigate('cooking', { cookingMode: 'list', cookingReturnScreen: null });
       }
     });
   }
@@ -208,6 +229,7 @@
   function init() {
     global.AppUI = { showToast };
 
+    global.AppViews.sheets.bindEvents(sheetLayerEl);
     global.AppViews.welcome.bindEvents(mainEl);
     global.AppViews.recipes.bindEvents(mainEl);
     global.AppViews.explodingPlate.bindEvents(mainEl);
@@ -220,6 +242,9 @@
 
     global.AppState.subscribe(render);
     render(global.AppState.getState());
+    if (global.HouseholdSync && global.HouseholdSync.init) {
+      global.HouseholdSync.init();
+    }
     preloadAppImages();
   }
 
