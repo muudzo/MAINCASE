@@ -322,6 +322,34 @@
   mask-image: radial-gradient(ellipse 49% 49% at 50% 50%, #000 72%, transparent 99%);
 }
 
+.organic-item--halo .organic-item__visual {
+  width: calc(36px * var(--s, 1));
+  height: calc(36px * var(--s, 1));
+  background: #f4f9fc;
+  border: 1.5px solid #c9dce7;
+  padding: calc(4px * var(--s, 1));
+}
+
+.organic-item--halo .organic-item__img {
+  width: calc(26px * var(--s, 1));
+  height: calc(26px * var(--s, 1));
+}
+
+.organic-item--halo .organic-item__text {
+  display: none;
+}
+
+.organic-item--halo.is-active .organic-item__visual {
+  border-color: var(--color-primary);
+  background: var(--color-surface-active, #dbe9f1);
+}
+
+.organic-arc--halo {
+  stroke: #7aa6bf;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 4;
+}
+
 .organic-item__text {
   display: flex;
   flex-direction: column;
